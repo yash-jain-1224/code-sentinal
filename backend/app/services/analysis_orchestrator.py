@@ -120,6 +120,7 @@ class AnalysisOrchestrator:
             project.code_quality_score = quality.get("score")
             project.security_score = security.get("score")
             project.cloud_readiness_score = cloud.get("score")
+            project.performance_score = performance.get("performance", {}).get("score")
 
             # Step 6: Generate Report
             await self._update_job(job, 95, "Generating reports...", db)

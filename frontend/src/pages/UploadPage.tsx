@@ -290,9 +290,9 @@ export default function UploadPage() {
 
   return (
     <div className="animate-fade-in max-w-5xl mx-auto">
-      <div className="mb-8">
-        <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Upload Code</h1>
-        <p className="text-slate-500 mt-1">Upload a ZIP archive of your codebase for AI-powered analysis</p>
+      <div className="mb-5">
+        <h1 className="text-xl font-bold text-neutral-900 dark:text-white tracking-tight">Upload Code</h1>
+        <p className="text-neutral-400 text-sm mt-0.5">Upload a ZIP archive of your codebase for AI-powered analysis</p>
       </div>
 
       <AnimatePresence mode="wait">
@@ -300,18 +300,18 @@ export default function UploadPage() {
         {/* ─── Step 1: Select ─── */}
         {step === 'select' && (
           <motion.div key="select" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
-            <div className="bg-white rounded-2xl border border-slate-200/60 shadow-lg shadow-slate-200/30 overflow-hidden">
-              <div className="grid grid-cols-1 lg:grid-cols-5 min-h-[500px]">
+            <div className="bg-white dark:bg-dark-card rounded-xl border border-neutral-100 dark:border-dark-border shadow-sm overflow-hidden">
+              <div className="grid grid-cols-1 lg:grid-cols-5 min-h-[420px]">
 
                 {/* Left: Dropzone */}
-                <div className="lg:col-span-3 p-6 lg:p-10">
+                <div className="lg:col-span-3 p-5 lg:p-8">
                   <div
                     {...getRootProps()}
-                    className={`h-full flex flex-col items-center justify-center rounded-2xl border-2 border-dashed transition-all duration-300 cursor-pointer ${
+                    className={`h-full flex flex-col items-center justify-center rounded-xl border-2 border-dashed transition-all duration-150 cursor-pointer ${
                       isDragActive
-                        ? 'border-primary-500 bg-primary-50/70 scale-[1.02]'
-                        : 'border-slate-300 hover:border-primary-400 hover:bg-slate-50/50'
-                    } p-6 lg:p-8`}
+                        ? 'border-neutral-400 dark:border-neutral-500 bg-neutral-50 dark:bg-dark-hover scale-[1.01]'
+                        : 'border-neutral-200 dark:border-dark-border hover:border-neutral-300 dark:hover:border-neutral-600 hover:bg-neutral-50/50 dark:hover:bg-dark-hover/50'
+                    } p-5 lg:p-6`}
                   >
                     <input {...getInputProps()} />
 
@@ -326,11 +326,11 @@ export default function UploadPage() {
                       </motion.div>
                     ) : (
                       <div className="text-center">
-                        <p className="text-xl font-semibold text-slate-900 mb-2">Drag & drop your archive here</p>
-                        <p className="text-slate-500 mb-5">
+                        <p className="text-xl font-semibold text-neutral-900 dark:text-white mb-2">Drag & drop your archive here</p>
+                        <p className="text-neutral-500 dark:text-neutral-400 mb-5">
                           or <span className="text-primary-600 font-medium hover:text-primary-700">browse files</span>
                         </p>
-                        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-100 text-xs text-slate-500">
+                        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-neutral-100 dark:bg-neutral-800 text-xs text-neutral-500 dark:text-neutral-400">
                           <svg className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
                             <path d="M10 2a8 8 0 100 16A8 8 0 0010 2zM5.5 9.5a.5.5 0 000 1h9a.5.5 0 000-1h-9z"/>
                           </svg>
@@ -342,22 +342,22 @@ export default function UploadPage() {
                 </div>
 
                 {/* Right: Info panel */}
-                <div className="lg:col-span-2 bg-slate-50/70 border-t lg:border-t-0 lg:border-l border-slate-100 p-6 flex flex-col gap-6">
+                <div className="lg:col-span-2 bg-neutral-50/70 dark:bg-neutral-900/70 border-t lg:border-t-0 lg:border-l border-neutral-100 dark:border-neutral-800 p-6 flex flex-col gap-6">
 
                   {/* Supported formats */}
                   <div>
-                    <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">Supported Formats</h3>
+                    <h3 className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-3">Supported Formats</h3>
                     <div className="space-y-2.5">
                       {[
                         { svg: <ZipFileSVG className="w-9 h-9" />, label: 'ZIP Archive', ext: '.zip' },
                         { svg: <GzipFileSVG className="w-9 h-9" />, label: 'GZIP Archive', ext: '.tar.gz / .tgz' },
                         { svg: <TarFileSVG className="w-9 h-9" />, label: 'TAR Archive', ext: '.tar' },
                       ].map(({ svg, label, ext }) => (
-                        <div key={label} className="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-100 hover:border-slate-200 transition-colors">
+                        <div key={label} className="flex items-center gap-3 p-3 rounded-xl bg-white dark:bg-dark-card border border-neutral-100 dark:border-neutral-800 hover:border-neutral-200 dark:border-neutral-700 transition-colors">
                           {svg}
                           <div>
-                            <p className="text-sm font-semibold text-slate-800">{label}</p>
-                            <p className="text-xs text-slate-400">{ext}</p>
+                            <p className="text-sm font-semibold text-neutral-800 dark:text-neutral-200">{label}</p>
+                            <p className="text-xs text-neutral-400 dark:text-neutral-500">{ext}</p>
                           </div>
                         </div>
                       ))}
@@ -365,11 +365,11 @@ export default function UploadPage() {
                   </div>
 
                   {/* Languages */}
-                  <div className="pt-4 border-t border-slate-200">
-                    <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">Supported Languages</h3>
+                  <div className="pt-4 border-t border-neutral-200 dark:border-neutral-700">
+                    <h3 className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-3">Supported Languages</h3>
                     <div className="flex flex-wrap gap-1.5">
                       {['Python', 'TypeScript', 'JavaScript', 'Java', 'C#', 'Go', 'Rust', 'C++'].map((lang) => (
-                        <span key={lang} className="px-2 py-1 rounded-md bg-white border border-slate-200 text-xs text-slate-600 font-medium">{lang}</span>
+                        <span key={lang} className="px-2 py-1 rounded-md bg-white dark:bg-dark-card border border-neutral-200 dark:border-neutral-700 text-xs text-neutral-600 dark:text-neutral-400 font-medium">{lang}</span>
                       ))}
                       <span
                         className="px-2 py-1 rounded-md bg-primary-50 border border-primary-100 text-xs text-primary-600 font-medium cursor-help"
@@ -381,8 +381,8 @@ export default function UploadPage() {
                   </div>
 
                   {/* What happens next */}
-                  <div className="pt-4 border-t border-slate-200">
-                    <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">What happens next</h3>
+                  <div className="pt-4 border-t border-neutral-200 dark:border-neutral-700">
+                    <h3 className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider mb-3">What happens next</h3>
                     <div className="space-y-2">
                       {[
                         { icon: '🔍', text: 'Code structure parsed' },
@@ -390,7 +390,7 @@ export default function UploadPage() {
                         { icon: '☁️', text: 'Cloud-readiness assessment' },
                         { icon: '📊', text: 'Full report generated' },
                       ].map(({ icon, text }) => (
-                        <div key={text} className="flex items-center gap-2 text-xs text-slate-600">
+                        <div key={text} className="flex items-center gap-2 text-xs text-neutral-600 dark:text-neutral-400">
                           <span className="text-base leading-none">{icon}</span>
                           <span>{text}</span>
                         </div>
@@ -411,26 +411,26 @@ export default function UploadPage() {
             </div>
 
             {/* File card */}
-            <div className="bg-white rounded-2xl border border-slate-200/60 shadow-lg shadow-slate-200/30 p-5 flex items-center justify-between">
+            <div className="bg-white dark:bg-dark-card rounded-2xl border border-neutral-200/60 dark:border-neutral-700/60 shadow-lg shadow-neutral-200/30 dark:shadow-neutral-900/30 p-5 flex items-center justify-between">
               <div className="flex items-center gap-4">
                 <div className="w-14 h-14 flex-shrink-0">
                   <ZipFileSVG className="w-14 h-14" />
                 </div>
                 <div>
-                  <p className="font-semibold text-slate-900 truncate max-w-xs">{file.name}</p>
-                  <p className="text-sm text-slate-500 mt-0.5">
+                  <p className="font-semibold text-neutral-900 dark:text-white truncate max-w-xs">{file.name}</p>
+                  <p className="text-sm text-neutral-500 dark:text-neutral-400 mt-0.5">
                     {(file.size / (1024 * 1024)).toFixed(2)} MB · Ready to upload
                   </p>
                 </div>
               </div>
-              <button onClick={reset} className="p-2.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all">
+              <button onClick={reset} className="p-2.5 text-neutral-400 dark:text-neutral-500 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all">
                 <XMarkIcon className="w-5 h-5" />
               </button>
             </div>
 
             {/* Project name */}
-            <div className="bg-white rounded-2xl border border-slate-200/60 shadow-lg shadow-slate-200/30 p-6">
-              <label className="block text-sm font-semibold text-slate-700 mb-2">
+            <div className="bg-white dark:bg-dark-card rounded-2xl border border-neutral-200/60 dark:border-neutral-700/60 shadow-lg shadow-neutral-200/30 dark:shadow-neutral-900/30 p-6">
+              <label className="block text-sm font-semibold text-neutral-700 dark:text-neutral-300 mb-2">
                 Project Name <span className="text-red-500">*</span>
               </label>
               <input
@@ -442,7 +442,7 @@ export default function UploadPage() {
                 onKeyDown={(e) => e.key === 'Enter' && projectName.trim() && handleUpload()}
                 autoFocus
               />
-              <p className="text-xs text-slate-400 mt-2">Give your project a descriptive name to identify it later.</p>
+              <p className="text-xs text-neutral-400 dark:text-neutral-500 mt-2">Give your project a descriptive name to identify it later.</p>
             </div>
 
             <div className="flex items-center gap-3">
@@ -462,21 +462,21 @@ export default function UploadPage() {
         {/* ─── Step 3: Uploading ─── */}
         {step === 'uploading' && (
           <motion.div key="uploading" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
-            <div className="bg-white rounded-2xl border border-slate-200/60 shadow-lg shadow-slate-200/30 p-10 lg:p-14 text-center">
+            <div className="bg-white dark:bg-dark-card rounded-2xl border border-neutral-200/60 dark:border-neutral-700/60 shadow-lg shadow-neutral-200/30 dark:shadow-neutral-900/30 p-10 lg:p-14 text-center">
               <div className="w-24 h-24 mx-auto mb-6 rounded-2xl bg-primary-50 flex items-center justify-center">
                 <CloudArrowUpIcon className="w-12 h-12 text-primary-600 animate-bounce" />
               </div>
-              <h2 className="text-2xl font-bold text-slate-900 mb-1">
+              <h2 className="text-2xl font-bold text-neutral-900 dark:text-white mb-1">
                 {displayProgress >= 100 ? 'Upload Complete' : 'Uploading…'}
               </h2>
-              <p className="text-slate-500 text-sm mb-8">{file?.name}</p>
+              <p className="text-neutral-500 dark:text-neutral-400 text-sm mb-8">{file?.name}</p>
 
               <div className="max-w-md mx-auto">
                 <div className="flex justify-between text-sm mb-2.5">
-                  <span className="text-slate-600 font-medium truncate pr-4">{uploadPhaseLabel}</span>
+                  <span className="text-neutral-600 dark:text-neutral-400 font-medium truncate pr-4">{uploadPhaseLabel}</span>
                   <span className="font-bold text-primary-600">{Math.round(displayProgress)}%</span>
                 </div>
-                <div className="h-3 bg-slate-100 rounded-full overflow-hidden relative">
+                <div className="h-3 bg-neutral-100 dark:bg-neutral-800 rounded-full overflow-hidden relative">
                   {displayProgress === 0 && (
                     <motion.div
                       className="absolute inset-0 bg-gradient-to-r from-transparent via-primary-400 to-transparent"
@@ -493,9 +493,9 @@ export default function UploadPage() {
                     />
                   )}
                 </div>
-                <div className="flex justify-between text-xs text-slate-400 mt-2 px-0.5">
+                <div className="flex justify-between text-xs text-neutral-400 dark:text-neutral-500 mt-2 px-0.5">
                   <span className={displayProgress >= 50 ? 'text-primary-600 font-medium' : ''}>Network</span>
-                  <span className="w-px h-3 bg-slate-200 self-center" />
+                  <span className="w-px h-3 bg-neutral-200 dark:bg-neutral-700 self-center" />
                   <span className={displayProgress > 50 ? 'text-emerald-600 font-medium' : ''}>Cloud Storage</span>
                 </div>
 
@@ -512,7 +512,7 @@ export default function UploadPage() {
                 )}
 
                 {uploadProgress && uploadProgress.totalBytes > 0 && (
-                  <p className="text-xs text-slate-400 mt-2">
+                  <p className="text-xs text-neutral-400 dark:text-neutral-500 mt-2">
                     {(uploadProgress.bytesDone / 1024 / 1024).toFixed(1)} MB / {(uploadProgress.totalBytes / 1024 / 1024).toFixed(1)} MB
                   </p>
                 )}
@@ -524,13 +524,13 @@ export default function UploadPage() {
         {/* ─── Step 4: Processing ─── */}
         {step === 'processing' && (
           <motion.div key="processing" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
-            <div className="bg-white rounded-2xl border border-slate-200/60 shadow-lg shadow-slate-200/30 overflow-hidden">
-              <div className="px-8 pt-8 pb-6 text-center border-b border-slate-100">
+            <div className="bg-white dark:bg-dark-card rounded-2xl border border-neutral-200/60 dark:border-neutral-700/60 shadow-lg shadow-neutral-200/30 dark:shadow-neutral-900/30 overflow-hidden">
+              <div className="px-8 pt-8 pb-6 text-center border-b border-neutral-100 dark:border-neutral-800">
                 <div className="w-20 h-20 mx-auto mb-5 rounded-2xl bg-primary-50 flex items-center justify-center">
                   <ArrowPathIcon className="w-10 h-10 text-primary-600 animate-spin" />
                 </div>
-                <h2 className="text-2xl font-bold text-slate-900 mb-1">Analysing Code</h2>
-                <p className="text-slate-500 text-sm mb-3">{projectName}</p>
+                <h2 className="text-2xl font-bold text-neutral-900 dark:text-white mb-1">Analysing Code</h2>
+                <p className="text-neutral-500 dark:text-neutral-400 text-sm mb-3">{projectName}</p>
                 <div className="inline-flex items-center gap-2 text-xs font-medium px-3 py-1.5 rounded-full border border-green-200 bg-green-50 text-green-700">
                   {connectionState === 'live' ? (
                     <><span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" /><SignalIcon className="w-3.5 h-3.5" /> Live WebSocket</>
@@ -544,14 +544,14 @@ export default function UploadPage() {
 
               <div className="px-8 py-5">
                 <div className="flex justify-between text-sm mb-2">
-                  <span className="text-slate-600 font-medium truncate pr-4">
+                  <span className="text-neutral-600 dark:text-neutral-400 font-medium truncate pr-4">
                     {analysisStatus?.current_step ?? 'Connecting to analysis stream…'}
                   </span>
                   <span className="font-bold text-primary-600 flex-shrink-0">
                     {analysisStatus ? `${Math.round(analysisStatus.progress)}%` : '—'}
                   </span>
                 </div>
-                <div className="h-3 bg-slate-100 rounded-full overflow-hidden relative">
+                <div className="h-3 bg-neutral-100 dark:bg-neutral-800 rounded-full overflow-hidden relative">
                   {!analysisStatus && (
                     <motion.div
                       className="absolute inset-0 bg-gradient-to-r from-transparent via-primary-400 to-transparent"
@@ -582,7 +582,7 @@ export default function UploadPage() {
                       <div
                         key={stepLabel}
                         className={`flex items-center gap-2 text-xs rounded-lg px-3 py-2 transition-colors ${
-                          done ? 'bg-green-50 text-green-700' : active ? 'bg-primary-50 text-primary-700 animate-pulse' : 'bg-slate-50 text-slate-400'
+                          done ? 'bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400' : active ? 'bg-primary-50 dark:bg-primary-800/20 text-primary-700 dark:text-primary-300 animate-pulse' : 'bg-neutral-50 dark:bg-neutral-800 text-neutral-400 dark:text-neutral-500'
                         }`}
                       >
                         {done ? (
@@ -610,12 +610,12 @@ export default function UploadPage() {
         {/* ─── Step 5: Done ─── */}
         {step === 'done' && (
           <motion.div key="done" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}>
-            <div className="bg-white rounded-2xl border border-slate-200/60 shadow-lg shadow-slate-200/30 p-10 text-center">
+            <div className="bg-white dark:bg-dark-card rounded-2xl border border-neutral-200/60 dark:border-neutral-700/60 shadow-lg shadow-neutral-200/30 dark:shadow-neutral-900/30 p-10 text-center">
               <div className="w-28 h-28 mx-auto mb-6">
                 <AnalysisCompleteSVG />
               </div>
-              <h2 className="text-2xl font-bold text-slate-900 mb-2">Analysis Complete!</h2>
-              <p className="text-slate-500 mb-4 max-w-md mx-auto">Your code has been analysed. Redirecting to the project report…</p>
+              <h2 className="text-2xl font-bold text-neutral-900 dark:text-white mb-2">Analysis Complete!</h2>
+              <p className="text-neutral-500 dark:text-neutral-400 mb-4 max-w-md mx-auto">Your code has been analysed. Redirecting to the project report…</p>
               <div className="flex items-center justify-center gap-2 text-sm text-primary-600 mb-8">
                 <ArrowPathIcon className="w-4 h-4 animate-spin" />
                 <span>Redirecting…</span>
@@ -633,11 +633,11 @@ export default function UploadPage() {
         {/* ─── Step 6: Error ─── */}
         {step === 'error' && (
           <motion.div key="error" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}>
-            <div className="bg-white rounded-2xl border border-slate-200/60 shadow-lg shadow-slate-200/30 p-10 text-center">
+            <div className="bg-white dark:bg-dark-card rounded-2xl border border-neutral-200/60 dark:border-neutral-700/60 shadow-lg shadow-neutral-200/30 dark:shadow-neutral-900/30 p-10 text-center">
               <div className="w-28 h-28 mx-auto mb-6">
                 <UploadFailedSVG />
               </div>
-              <h2 className="text-2xl font-bold text-slate-900 mb-2">
+              <h2 className="text-2xl font-bold text-neutral-900 dark:text-white mb-2">
                 {projectId ? 'Analysis Failed' : 'Upload Failed'}
               </h2>
               <p className="text-red-500 mb-8 max-w-md mx-auto">{errorMsg || 'An unexpected error occurred.'}</p>

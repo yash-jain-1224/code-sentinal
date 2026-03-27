@@ -58,31 +58,31 @@ const TRANSFORMATION_COLOURS: Record<string, string> = {
 function StatusBadge({ status }: { status: string }) {
   const map: Record<string, { colour: string; icon: React.ElementType; label: string }> = {
     completed: {
-      colour: 'bg-green-100 text-green-700',
+      colour: 'badge-success',
       icon: CheckCircleIcon,
       label: 'Completed',
     },
     in_progress: {
-      colour: 'bg-blue-100 text-blue-700',
+      colour: 'badge-info',
       icon: ArrowPathIcon,
       label: 'In Progress',
     },
     pending: {
-      colour: 'bg-yellow-100 text-yellow-700',
+      colour: 'badge-warning',
       icon: ClockIcon,
       label: 'Pending',
     },
     failed: {
-      colour: 'bg-red-100 text-red-700',
+      colour: 'badge-danger',
       icon: XCircleIcon,
       label: 'Failed',
     },
   };
-  const cfg = map[status] ?? { colour: 'bg-gray-100 text-gray-700', icon: ClockIcon, label: status };
+  const cfg = map[status] ?? { colour: 'badge-gray', icon: ClockIcon, label: status };
   const Icon = cfg.icon;
   return (
-    <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium ${cfg.colour}`}>
-      <Icon className={`w-3.5 h-3.5 ${status === 'in_progress' ? 'animate-spin' : ''}`} />
+    <span className={`badge ${cfg.colour} flex items-center gap-1`}>
+      <Icon className={`w-3 h-3 ${status === 'in_progress' ? 'animate-spin' : ''}`} />
       {cfg.label}
     </span>
   );
@@ -110,19 +110,19 @@ function PlanCard({
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.25 }}
-      className="bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow overflow-hidden"
+      className="card hover:shadow-sm transition-shadow overflow-hidden"
     >
       {/* Card header */}
-      <div className="px-6 py-4 border-b border-gray-100 bg-gradient-to-r from-gray-50 to-white flex items-start justify-between gap-4">
-        <div className="flex items-start gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-xl bg-primary-100 text-primary-700 flex items-center justify-center flex-shrink-0 mt-0.5">
-            <RocketLaunchIcon className="w-5 h-5" />
+      <div className="px-5 py-3 border-b border-neutral-100 dark:border-dark-border bg-neutral-50/50 dark:bg-dark-secondary/50 flex items-start justify-between gap-3">
+        <div className="flex items-start gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-lg bg-neutral-100 dark:bg-dark-tertiary text-neutral-700 dark:text-neutral-300 flex items-center justify-center flex-shrink-0 mt-0.5">
+            <RocketLaunchIcon className="w-4 h-4" />
           </div>
           <div className="min-w-0">
-            <h3 className="font-semibold text-gray-900 text-sm leading-tight truncate">
+            <h3 className="font-semibold text-neutral-900 dark:text-neutral-100 text-xs leading-tight truncate">
               {TRANSFORMATION_LABELS[plan.transformation_type] ?? plan.transformation_type}
             </h3>
-            <p className="text-xs text-gray-400 mt-0.5 truncate">
+            <p className="text-xxs text-neutral-400 dark:text-neutral-500 mt-0.5 truncate">
               {CLOUD_LABELS[plan.target_cloud] ?? plan.target_cloud}
             </p>
           </div>
@@ -131,12 +131,12 @@ function PlanCard({
       </div>
 
       {/* Card body */}
-      <div className="px-6 py-4 space-y-4">
+      <div className="px-5 py-3.5 space-y-3">
         {/* Tags */}
         <div className="flex flex-wrap gap-2">
           <span
             className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${
-              TRANSFORMATION_COLOURS[plan.transformation_type] ?? 'bg-gray-100 text-gray-600'
+              TRANSFORMATION_COLOURS[plan.transformation_type] ?? 'bg-neutral-100 text-neutral-600 dark:text-neutral-400'
             }`}
           >
             <WrenchScrewdriverIcon className="w-3 h-3" />
@@ -144,7 +144,7 @@ function PlanCard({
           </span>
           <span
             className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${
-              CLOUD_BADGE_COLOURS[plan.target_cloud] ?? 'bg-gray-100 text-gray-600'
+              CLOUD_BADGE_COLOURS[plan.target_cloud] ?? 'bg-neutral-100 text-neutral-600 dark:text-neutral-400'
             }`}
           >
             <CloudIcon className="w-3 h-3" />
@@ -154,42 +154,42 @@ function PlanCard({
 
         {/* Stats */}
         {plan.status === 'completed' && (
-          <div className="grid grid-cols-3 gap-3">
-            <div className="text-center rounded-lg bg-gray-50 py-2 px-1">
-              <p className="text-base font-bold text-primary-700">{stepCount}</p>
-              <p className="text-[10px] text-gray-400 uppercase tracking-wide">Steps</p>
+          <div className="grid grid-cols-3 gap-2">
+            <div className="text-center rounded-lg bg-neutral-50 dark:bg-dark-tertiary py-1.5 px-1">
+              <p className="text-sm font-bold text-neutral-900 dark:text-neutral-100">{stepCount}</p>
+              <p className="text-xxs text-neutral-400 dark:text-neutral-500 uppercase tracking-wide">Steps</p>
             </div>
-            <div className="text-center rounded-lg bg-gray-50 py-2 px-1">
-              <p className="text-base font-bold text-blue-700">{fileCount}</p>
-              <p className="text-[10px] text-gray-400 uppercase tracking-wide">Files</p>
+            <div className="text-center rounded-lg bg-neutral-50 dark:bg-dark-tertiary py-1.5 px-1">
+              <p className="text-sm font-bold text-blue-700 dark:text-blue-400">{fileCount}</p>
+              <p className="text-xxs text-neutral-400 dark:text-neutral-500 uppercase tracking-wide">Files</p>
             </div>
-            <div className="text-center rounded-lg bg-gray-50 py-2 px-1">
-              <p className="text-base font-bold text-orange-700">{riskCount}</p>
-              <p className="text-[10px] text-gray-400 uppercase tracking-wide">Risks</p>
+            <div className="text-center rounded-lg bg-neutral-50 dark:bg-dark-tertiary py-1.5 px-1">
+              <p className="text-sm font-bold text-orange-700 dark:text-orange-400">{riskCount}</p>
+              <p className="text-xxs text-neutral-400 dark:text-neutral-500 uppercase tracking-wide">Risks</p>
             </div>
           </div>
         )}
 
         {/* Executive overview snippet */}
         {hasExecutive && plan.executive_overview?.strategy_rationale && (
-          <p className="text-xs text-gray-500 line-clamp-2 leading-relaxed">
+          <p className="text-xs text-neutral-500 dark:text-neutral-400 line-clamp-2 leading-relaxed">
             {plan.executive_overview.strategy_rationale}
           </p>
         )}
 
         {/* Timeline estimate */}
         {plan.timeline_estimate?.total_duration && (
-          <div className="flex items-center gap-1.5 text-xs text-gray-500">
-            <ClockIcon className="w-3.5 h-3.5 text-gray-400" />
+          <div className="flex items-center gap-1.5 text-xs text-neutral-500 dark:text-neutral-400">
+            <ClockIcon className="w-3.5 h-3.5 text-neutral-400 dark:text-neutral-500" />
             <span>
               Estimated duration:{' '}
-              <strong className="text-gray-700">{plan.timeline_estimate.total_duration}</strong>
+              <strong className="text-neutral-700 dark:text-neutral-300">{plan.timeline_estimate.total_duration}</strong>
             </span>
           </div>
         )}
 
         {/* Dates */}
-        <div className="flex flex-col gap-1 text-xs text-gray-400">
+        <div className="flex flex-col gap-1 text-xs text-neutral-400 dark:text-neutral-500">
           <div className="flex items-center gap-1.5">
             <CalendarDaysIcon className="w-3.5 h-3.5" />
             <span>Created {createdAt.toLocaleDateString()}</span>
@@ -204,11 +204,11 @@ function PlanCard({
       </div>
 
       {/* Card footer */}
-      <div className="px-6 py-3 border-t border-gray-100 bg-gray-50 flex items-center justify-between gap-3">
+      <div className="px-5 py-2.5 border-t border-neutral-100 dark:border-dark-border bg-neutral-50/50 dark:bg-dark-secondary/50 flex items-center justify-between gap-3">
         {plan.status === 'completed' ? (
           <button
             onClick={() => onView(plan)}
-            className="flex items-center gap-1.5 px-4 py-1.5 rounded-lg text-sm font-medium bg-primary-600 text-white hover:bg-primary-700 transition-colors"
+            className="btn-primary flex items-center gap-1.5 text-xs py-1.5 px-3"
           >
             <EyeIcon className="w-4 h-4" />
             View Full Plan
@@ -221,7 +221,7 @@ function PlanCard({
         ) : (
           <span className="text-xs text-red-500">Plan generation failed</span>
         )}
-        <span className="text-[11px] text-gray-400 font-mono truncate max-w-[120px]">
+        <span className="text-xxs text-neutral-400 dark:text-neutral-500 font-mono truncate max-w-[100px]">
           {plan.id.slice(0, 8)}…
         </span>
       </div>
@@ -233,19 +233,19 @@ function PlanCard({
 
 function EmptyState({ onNewPlan }: { onNewPlan: () => void }) {
   return (
-    <div className="flex flex-col items-center justify-center py-24 gap-5">
-      <div className="w-20 h-20 rounded-2xl bg-primary-50 flex items-center justify-center">
-        <RocketLaunchIcon className="w-10 h-10 text-primary-400" />
+    <div className="flex flex-col items-center justify-center py-20 gap-4">
+      <div className="w-16 h-16 rounded-2xl bg-neutral-50 dark:bg-dark-tertiary flex items-center justify-center">
+        <RocketLaunchIcon className="w-8 h-8 text-neutral-300 dark:text-neutral-600" />
       </div>
       <div className="text-center">
-        <h3 className="text-lg font-semibold text-gray-800 mb-1">No modernization plans yet</h3>
-        <p className="text-sm text-gray-500 max-w-sm">
+        <h3 className="text-base font-semibold text-neutral-800 dark:text-neutral-200 mb-1">No modernization plans yet</h3>
+        <p className="text-xs text-neutral-500 dark:text-neutral-400 max-w-sm">
           Start the wizard to generate your first AI-powered modernization plan for this project.
         </p>
       </div>
       <button
         onClick={onNewPlan}
-        className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary-600 text-white text-sm font-medium hover:bg-primary-700 transition-colors shadow-sm"
+        className="btn-primary flex items-center gap-1.5"
       >
         <PlusIcon className="w-4 h-4" />
         Create First Plan
@@ -294,27 +294,27 @@ export default function ModernizationPlansPage() {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between gap-4 flex-wrap">
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           <button
             onClick={() => navigate(projectId ? `/projects/${projectId}` : '/projects')}
-            className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
+            className="p-1.5 rounded-lg hover:bg-neutral-100 dark:hover:bg-dark-hover transition-colors"
             title="Back to project"
           >
-            <ArrowLeftIcon className="w-5 h-5" />
+            <ArrowLeftIcon className="w-4 h-4" />
           </button>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2">
-              <RocketLaunchIcon className="w-7 h-7 text-primary-600" />
+            <h1 className="text-xl font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
+              <RocketLaunchIcon className="w-5 h-5 text-neutral-400 dark:text-neutral-500" />
               Modernization Plans
             </h1>
-            <p className="text-sm text-gray-500 mt-0.5">
+            <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
               {project ? project.name : 'Loading…'} — All generated plans
             </p>
           </div>
         </div>
         <button
           onClick={handleNewPlan}
-          className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary-600 text-white text-sm font-medium hover:bg-primary-700 transition-colors shadow-sm"
+          className="btn-primary flex items-center gap-1.5"
         >
           <PlusIcon className="w-4 h-4" />
           New Plan
@@ -327,21 +327,21 @@ export default function ModernizationPlansPage() {
           {[1, 2, 3].map((i) => (
             <div
               key={i}
-              className="bg-white rounded-2xl border border-gray-100 shadow-sm animate-pulse overflow-hidden"
+              className="bg-white rounded-2xl border border-neutral-100 shadow-sm animate-pulse overflow-hidden"
             >
-              <div className="px-6 py-4 border-b border-gray-100 bg-gray-50">
+              <div className="px-6 py-4 border-b border-neutral-100 bg-neutral-50">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-gray-200" />
+                  <div className="w-10 h-10 rounded-xl bg-neutral-200" />
                   <div className="space-y-2 flex-1">
-                    <div className="h-4 bg-gray-200 rounded w-2/3" />
-                    <div className="h-3 bg-gray-200 rounded w-1/2" />
+                    <div className="h-4 bg-neutral-200 rounded w-2/3" />
+                    <div className="h-3 bg-neutral-200 rounded w-1/2" />
                   </div>
                 </div>
               </div>
               <div className="px-6 py-4 space-y-3">
-                <div className="h-3 bg-gray-200 rounded w-full" />
-                <div className="h-3 bg-gray-200 rounded w-4/5" />
-                <div className="h-3 bg-gray-200 rounded w-3/4" />
+                <div className="h-3 bg-neutral-200 rounded w-full" />
+                <div className="h-3 bg-neutral-200 rounded w-4/5" />
+                <div className="h-3 bg-neutral-200 rounded w-3/4" />
               </div>
             </div>
           ))}
@@ -350,7 +350,7 @@ export default function ModernizationPlansPage() {
         <EmptyState onNewPlan={handleNewPlan} />
       ) : (
         <>
-          <p className="text-sm text-gray-500">
+          <p className="text-sm text-neutral-500 dark:text-neutral-400">
             {plans.length} plan{plans.length !== 1 ? 's' : ''} found
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">

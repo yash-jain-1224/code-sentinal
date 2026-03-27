@@ -92,6 +92,7 @@ class ProjectResponse(BaseModel):
     code_quality_score: Optional[float]
     security_score: Optional[float]
     cloud_readiness_score: Optional[float]
+    performance_score: Optional[float]
     error_message: Optional[str]
     created_at: datetime
     updated_at: datetime
@@ -239,6 +240,7 @@ class DashboardStats(BaseModel):
     avg_quality_score: Optional[float]
     avg_security_score: Optional[float]
     avg_cloud_readiness: Optional[float]
+    avg_performance_score: Optional[float]
 
 
 class RecentActivity(BaseModel):

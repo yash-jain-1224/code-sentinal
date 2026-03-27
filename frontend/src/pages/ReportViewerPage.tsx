@@ -77,23 +77,23 @@ function formatDate(d: string | null) {
 }
 
 const severityColor: Record<string, string> = {
-  critical: 'bg-red-100 text-red-800 border-red-200',
-  high: 'bg-orange-100 text-orange-800 border-orange-200',
-  medium: 'bg-yellow-100 text-yellow-800 border-yellow-200',
-  low: 'bg-green-100 text-green-800 border-green-200',
+  critical: 'bg-red-50 text-red-700 border-red-100 dark:bg-red-900/30 dark:text-red-400 dark:border-red-800/50',
+  high: 'bg-orange-50 text-orange-700 border-orange-100 dark:bg-orange-900/30 dark:text-orange-400 dark:border-orange-800/50',
+  medium: 'bg-amber-50 text-amber-700 border-amber-100 dark:bg-amber-900/30 dark:text-amber-400 dark:border-amber-800/50',
+  low: 'bg-emerald-50 text-emerald-700 border-emerald-100 dark:bg-emerald-900/30 dark:text-emerald-400 dark:border-emerald-800/50',
 };
 
 const priorityColor: Record<string, string> = {
-  high: 'bg-red-100 text-red-800',
-  medium: 'bg-yellow-100 text-yellow-800',
-  low: 'bg-green-100 text-green-800',
+  high: 'bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-400',
+  medium: 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400',
+  low: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400',
 };
 
 function scoreColor(v: number | null | undefined): string {
   const s = v ?? 0;
-  if (s >= 70) return 'text-emerald-600';
-  if (s >= 40) return 'text-amber-600';
-  return 'text-red-600';
+  if (s >= 70) return 'text-emerald-600 dark:text-emerald-400';
+  if (s >= 40) return 'text-amber-600 dark:text-amber-400';
+  return 'text-red-600 dark:text-red-400';
 }
 
 function barColor(v: number | null | undefined): string {
@@ -103,9 +103,9 @@ function barColor(v: number | null | undefined): string {
   return 'bg-red-500';
 }
 
-// Icon background always uses the app primary blue
+// Icon background uses neutral dark
 function bgForScore(_v: number | null | undefined): string {
-  return 'bg-primary-600';
+  return 'bg-neutral-900 dark:bg-neutral-100';
 }
 
 // ─── Tab definitions ──────────────────────────────────────
@@ -168,31 +168,31 @@ function ScoreCard({
       initial={{ opacity: 0, y: 20, scale: 0.95 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ duration: 0.5, delay }}
-      className="card p-5 hover:shadow-md transition-all duration-300"
+      className="card p-4 hover:shadow-sm transition-all duration-200"
     >
-      <div className="flex items-center justify-between mb-3">
-        <div className={`p-2 rounded-lg ${bg}`}>
-          <IconComp className="w-5 h-5 text-white" />
+      <div className="flex items-center justify-between mb-2.5">
+        <div className={`p-1.5 rounded-lg ${bg}`}>
+          <IconComp className="w-4 h-4 text-white dark:text-neutral-900" />
         </div>
-        <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">
+        <span className="text-xxs font-semibold uppercase tracking-wider text-neutral-400 dark:text-neutral-500">
           {label}
         </span>
       </div>
 
-      <div className="flex items-end gap-1 mb-3">
+      <div className="flex items-end gap-1 mb-2.5">
         <motion.span
-          className={`text-3xl font-bold ${scoreColor(value)}`}
+          className={`text-2xl font-bold ${scoreColor(value)}`}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.8, delay: delay + 0.2 }}
         >
           {value !== null && value !== undefined ? Math.round(value) : '—'}
         </motion.span>
-        <span className="text-sm font-medium text-gray-400 mb-1">/100</span>
+        <span className="text-xs font-medium text-neutral-400 dark:text-neutral-500 mb-0.5">/100</span>
       </div>
 
       {/* Animated progress bar */}
-      <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
+      <div className="h-1 bg-neutral-100 dark:bg-dark-tertiary rounded-full overflow-hidden">
         <motion.div
           className={`h-full rounded-full ${bar}`}
           initial={{ width: 0 }}
@@ -219,8 +219,8 @@ function ScoreRing({
   const radius = (size - 12) / 2;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference - (score / 100) * circumference;
-  // Use primary blue for ring stroke — consistent with app theme
-  const stroke = 'stroke-primary-500';
+  // Use neutral for ring stroke — consistent with minimalist app theme
+  const stroke = 'stroke-neutral-900 dark:stroke-neutral-100';
 
   return (
     <div className="flex flex-col items-center gap-2">
@@ -231,7 +231,7 @@ function ScoreRing({
             cy={size / 2}
             r={radius}
             fill="none"
-            stroke="#f1f5f9"
+            className="stroke-neutral-100 dark:stroke-dark-tertiary"
             strokeWidth="10"
           />
           <motion.circle
@@ -249,13 +249,13 @@ function ScoreRing({
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-2xl font-black text-primary-600">
+          <span className="text-xl font-black text-neutral-900 dark:text-neutral-100">
             {value !== null && value !== undefined ? Math.round(value) : '—'}
           </span>
-          <span className="text-[10px] text-gray-400 font-medium">/100</span>
+          <span className="text-xxs text-neutral-400 dark:text-neutral-500 font-medium">/100</span>
         </div>
       </div>
-      <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">{label}</span>
+      <span className="text-xxs font-semibold text-neutral-500 dark:text-neutral-400 uppercase tracking-wider">{label}</span>
     </div>
   );
 }
@@ -319,32 +319,32 @@ function PreviewModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-slate-900/80 backdrop-blur-sm" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex flex-col bg-neutral-900/80 backdrop-blur-sm" onClick={onClose}>
       {/* Toolbar */}
       <div
-        className="flex items-center justify-between px-5 py-3 bg-white border-b border-slate-200 shrink-0"
+        className="flex items-center justify-between px-5 py-2.5 bg-white dark:bg-dark-card border-b border-neutral-200 dark:border-dark-border shrink-0"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3">
           <span className="text-lg">{format === 'pdf' ? '📄' : '📝'}</span>
           <div>
-            <p className="text-sm font-semibold text-slate-800">
+            <p className="text-sm font-semibold text-neutral-800 dark:text-neutral-200">
               {format === 'pdf' ? 'PDF Preview' : 'Word Document Preview'}
             </p>
-            <p className="text-xs text-slate-400">report-{reportId.slice(0, 8)}…{format}</p>
+            <p className="text-xs text-neutral-400 dark:text-neutral-500">report-{reportId.slice(0, 8)}…{format}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={handleDownload}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-medium hover:bg-blue-700 transition-colors"
+            className="btn-primary flex items-center gap-1.5 text-xs py-1.5 px-3"
           >
             <DocumentArrowDownIcon className="w-4 h-4" />
             Download
           </button>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition-colors"
+            className="p-1.5 rounded-lg text-neutral-400 hover:bg-neutral-100 dark:hover:bg-dark-hover transition-colors"
             title="Close preview"
           >
             <svg className="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
@@ -362,13 +362,13 @@ function PreviewModal({
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
             </svg>
-            <p className="text-sm text-slate-300">Loading {format.toUpperCase()} preview…</p>
+            <p className="text-sm text-neutral-300 dark:text-neutral-600">Loading {format.toUpperCase()} preview…</p>
           </div>
         )}
         {error && !loading && (
           <div className="h-full flex flex-col items-center justify-center gap-3 text-white">
             <p className="text-red-400 font-semibold">Preview failed</p>
-            <p className="text-sm text-slate-400">{error}</p>
+            <p className="text-sm text-neutral-400 dark:text-neutral-500">{error}</p>
           </div>
         )}
         {!loading && !error && format === 'pdf' && pdfUrl && (
@@ -458,25 +458,25 @@ function DownloadDropdown({ reportId }: { reportId: string }) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -8, scale: 0.95 }}
               transition={{ duration: 0.15 }}
-              className="absolute right-0 mt-2 w-72 bg-white rounded-xl shadow-xl border border-slate-100 z-50 overflow-hidden"
+              className="absolute right-0 mt-2 w-72 bg-white dark:bg-dark-card rounded-xl shadow-lg border border-neutral-100 dark:border-dark-border z-50 overflow-hidden"
             >
               <div className="px-3 pt-3 pb-1">
-                <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider px-1 mb-2">Export Format</p>
+                <p className="text-xxs font-semibold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider px-1 mb-2">Export Format</p>
                 {formats.map((f) => (
                   <div
                     key={f.format}
-                    className="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-50 transition-colors group"
+                    className="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-neutral-50 dark:hover:bg-dark-hover transition-colors group"
                   >
                     <span className="text-xl shrink-0">{f.icon}</span>
                     <div className="flex-1 min-w-0">
-                      <div className="text-sm font-semibold text-slate-800">{f.label}</div>
-                      <div className="text-[11px] text-slate-400">{f.desc}</div>
+                      <div className="text-sm font-semibold text-neutral-800 dark:text-neutral-200">{f.label}</div>
+                      <div className="text-xxs text-neutral-400 dark:text-neutral-500">{f.desc}</div>
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
                       {/* Preview button */}
                       <button
                         onClick={() => { setPreview(f.format); setOpen(false); }}
-                        className="px-2 py-1 rounded-md text-[11px] font-medium text-slate-500 border border-slate-200 hover:bg-slate-100 hover:text-slate-800 transition-colors"
+                        className="px-2 py-1 rounded-md text-xxs font-medium text-neutral-500 border border-neutral-200 dark:border-dark-border dark:text-neutral-400 hover:bg-neutral-100 dark:hover:bg-dark-hover hover:text-neutral-800 dark:hover:text-neutral-200 transition-colors"
                         title={`Preview ${f.format.toUpperCase()}`}
                       >
                         Preview
@@ -485,7 +485,7 @@ function DownloadDropdown({ reportId }: { reportId: string }) {
                       <button
                         onClick={() => handleDownload(f.format, f.ext)}
                         disabled={downloading !== null}
-                        className="px-2 py-1 rounded-md text-[11px] font-medium text-white bg-blue-600 hover:bg-blue-700 transition-colors disabled:opacity-50"
+                        className="px-2 py-1 rounded-md text-xxs font-medium text-white bg-neutral-900 dark:bg-neutral-100 dark:text-neutral-900 hover:bg-black dark:hover:bg-white transition-colors disabled:opacity-50"
                         title={`Download ${f.format.toUpperCase()}`}
                       >
                         {downloading === f.format ? (
@@ -499,8 +499,8 @@ function DownloadDropdown({ reportId }: { reportId: string }) {
                   </div>
                 ))}
               </div>
-              <div className="px-4 py-2.5 border-t border-slate-100 mt-1">
-                <p className="text-[10px] text-slate-400">Preview opens the document inline before downloading.</p>
+              <div className="px-4 py-2 border-t border-neutral-100 dark:border-dark-border mt-1">
+                <p className="text-xxs text-neutral-400 dark:text-neutral-500">Preview opens the document inline before downloading.</p>
               </div>
             </motion.div>
           )}
@@ -622,28 +622,27 @@ export default function ReportViewerPage() {
 
   if (isLoading || !report) {
     return (
-      <div className="space-y-6 animate-pulse">
+      <div className="space-y-5 animate-pulse">
         <div className="flex items-center gap-4">
-          <div className="h-10 w-10 bg-gray-200 rounded-xl" />
+          <div className="h-9 w-9 skeleton rounded-lg" />
           <div>
-            <div className="h-7 bg-gray-200 rounded-lg w-80 mb-2" />
-            <div className="h-4 bg-gray-200 rounded w-48" />
+            <div className="h-6 skeleton rounded-lg w-72 mb-2" />
+            <div className="h-3.5 skeleton rounded w-40" />
           </div>
         </div>
-        <div className="grid grid-cols-4 gap-5">
+        <div className="grid grid-cols-4 gap-4">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="rounded-xl overflow-hidden">
-              <div className="h-1 bg-gray-200" />
-              <div className="p-5 bg-white border border-gray-100">
-                <div className="h-5 bg-gray-200 rounded w-20 mb-4" />
-                <div className="h-10 bg-gray-200 rounded w-24 mb-3" />
-                <div className="h-2 bg-gray-200 rounded-full" />
+            <div key={i} className="card overflow-hidden">
+              <div className="p-4">
+                <div className="h-4 skeleton rounded w-16 mb-3" />
+                <div className="h-8 skeleton rounded w-20 mb-2.5" />
+                <div className="h-1 skeleton rounded-full" />
               </div>
             </div>
           ))}
         </div>
-        <div className="h-12 bg-gray-200 rounded-xl" />
-        <div className="h-96 bg-gray-200 rounded-xl" />
+        <div className="h-10 skeleton rounded-lg" />
+        <div className="h-80 skeleton rounded-xl" />
       </div>
     );
   }
@@ -651,7 +650,7 @@ export default function ReportViewerPage() {
   // ─── Main Render ────────────────────────────────────────
 
   return (
-    <div className="space-y-5 pb-12 min-w-0">
+    <div className="space-y-4 pb-12 min-w-0">
       {/* Print confirmation modal */}
       <ConfirmDialog
         open={showPrintConfirm}
@@ -670,27 +669,27 @@ export default function ReportViewerPage() {
         animate={{ opacity: 1, y: 0 }}
         className="flex items-start justify-between gap-4 flex-wrap"
       >
-        <div className="flex items-start gap-3 min-w-0">
+        <div className="flex items-start gap-2.5 min-w-0">
           <button
             onClick={() => navigate(-1)}
-            className="p-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-600 hover:text-gray-900 transition-all duration-200 flex-shrink-0 mt-0.5"
+            className="p-1.5 rounded-lg bg-neutral-100 hover:bg-neutral-200 dark:bg-dark-tertiary dark:hover:bg-dark-hover text-neutral-500 hover:text-neutral-700 dark:text-neutral-400 dark:hover:text-neutral-200 transition-all duration-150 flex-shrink-0 mt-0.5"
           >
-            <ArrowLeftIcon className="w-4 h-4" />
+            <ArrowLeftIcon className="w-3.5 h-3.5" />
           </button>
           <div className="min-w-0">
-            <h1 className="text-xl font-bold text-gray-900 truncate">
+            <h1 className="text-lg font-bold text-neutral-900 dark:text-neutral-100 truncate">
               {report.title}
             </h1>
-            <div className="flex items-center gap-2 mt-1.5 flex-wrap">
+            <div className="flex items-center gap-2 mt-1 flex-wrap">
               <span className="badge badge-info flex items-center gap-1">
                 <FireIcon className="w-3 h-3" />
                 {report.report_type === 'analysis' ? 'Enterprise Assessment' : 'Modernization Report'}
               </span>
-              <span className="text-xs text-gray-400 flex items-center gap-1">
+              <span className="text-xxs text-neutral-400 dark:text-neutral-500 flex items-center gap-1">
                 <ClockIcon className="w-3 h-3" />
                 {formatDate(report.created_at)}
               </span>
-              <span className="text-xs text-gray-400 bg-gray-100 px-1.5 py-0.5 rounded font-mono">
+              <span className="text-xxs text-neutral-400 dark:text-neutral-500 bg-neutral-50 dark:bg-dark-tertiary px-1.5 py-0.5 rounded font-mono">
                 v{report.version}
               </span>
             </div>
@@ -717,7 +716,7 @@ export default function ReportViewerPage() {
       </motion.div>
 
       {/* ── Score Cards ── */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <ScoreCard value={scores.quality} label="Code Quality" icon={CodeBracketIcon} delay={0} />
         <ScoreCard value={scores.security} label="Security" icon={ShieldCheckIcon} delay={0.1} />
         <ScoreCard value={scores.cloud} label="Cloud Ready" icon={CloudIcon} delay={0.2} />
@@ -734,13 +733,13 @@ export default function ReportViewerPage() {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`relative flex items-center gap-1.5 px-4 py-3.5 text-xs font-medium whitespace-nowrap transition-all duration-200 border-b-2 ${
+                className={`relative flex items-center gap-1.5 px-3.5 py-3 text-xs font-medium whitespace-nowrap transition-all duration-150 border-b-2 ${
                   isActive
-                    ? 'text-primary-700 border-primary-600 bg-primary-50/50'
-                    : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50 border-transparent'
+                    ? 'text-neutral-900 dark:text-neutral-100 border-neutral-900 dark:border-neutral-100 bg-neutral-50/50 dark:bg-dark-hover/50'
+                    : 'text-neutral-400 dark:text-neutral-500 hover:text-neutral-600 dark:hover:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-dark-hover border-transparent'
                 }`}
               >
-                <TabIcon className={`w-3.5 h-3.5 flex-shrink-0 ${isActive ? 'text-primary-600' : ''}`} />
+                <TabIcon className={`w-3.5 h-3.5 flex-shrink-0 ${isActive ? 'text-neutral-900 dark:text-neutral-100' : ''}`} />
                 {tab.label}
               </button>
             );
@@ -801,8 +800,8 @@ function AnalyticsTab({ report }: { report: Report }) {
           <SparklesIcon className="w-5 h-5 text-primary-500" />
         </div>
         <div>
-          <h2 className="text-lg font-semibold text-gray-900">Insights & Analytics</h2>
-          <p className="text-sm text-gray-500">Interactive visualizations of your codebase analysis</p>
+          <h2 className="text-lg font-semibold text-neutral-900 dark:text-neutral-100">Insights & Analytics</h2>
+          <p className="text-sm text-neutral-500 dark:text-neutral-400">Interactive visualizations of your codebase analysis</p>
         </div>
       </motion.div>
 
@@ -865,18 +864,18 @@ function ChartCard({
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay }}
-      className="card hover:shadow-md transition-shadow duration-300"
+      className="card hover:shadow-sm transition-shadow duration-200"
     >
-      <div className="px-6 pt-5 pb-2">
-        <div className="flex items-center gap-3">
-          <span className="text-xl">{icon}</span>
+      <div className="px-5 pt-4 pb-1.5">
+        <div className="flex items-center gap-2.5">
+          <span className="text-lg">{icon}</span>
           <div>
-            <h3 className="text-sm font-bold text-gray-900">{title}</h3>
-            <p className="text-[11px] text-gray-400">{subtitle}</p>
+            <h3 className="text-sm font-bold text-neutral-900 dark:text-neutral-100">{title}</h3>
+            <p className="text-xxs text-neutral-400 dark:text-neutral-500">{subtitle}</p>
           </div>
         </div>
       </div>
-      <div className="px-4 pb-4">
+      <div className="px-4 pb-3.5">
         {children}
       </div>
     </motion.div>
@@ -896,12 +895,12 @@ function VisualizationTab({ report }: { report: Report }) {
         animate={{ opacity: 1, y: 0 }}
         className="flex items-center gap-3 mb-2"
       >
-        <div className="p-2 rounded-lg bg-blue-50">
+        <div className="p-2 rounded-lg bg-blue-50 dark:bg-blue-900/20">
           <CubeTransparentIcon className="w-5 h-5 text-blue-500" />
         </div>
         <div>
-          <h2 className="text-lg font-semibold text-gray-900">Code Relationship Visualization</h2>
-          <p className="text-sm text-gray-500">
+          <h2 className="text-lg font-semibold text-neutral-900 dark:text-neutral-100">Code Relationship Visualization</h2>
+          <p className="text-sm text-neutral-500 dark:text-neutral-400">
             Interactive force-directed graph showing files, modules, and their relationships
           </p>
         </div>
@@ -911,11 +910,11 @@ function VisualizationTab({ report }: { report: Report }) {
         fallback={
           <div className="card flex items-center justify-center" style={{ height: 560 }}>
             <div className="text-center">
-              <div className="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-blue-50 mb-4">
+              <div className="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-blue-50 dark:bg-blue-900/20 mb-4">
                 <CubeTransparentIcon className="w-6 h-6 text-blue-500 animate-pulse" />
               </div>
-              <p className="text-gray-600 text-sm font-medium">Loading Visualization...</p>
-              <p className="text-gray-400 text-xs mt-1">Preparing force-directed graph engine</p>
+              <p className="text-neutral-600 dark:text-neutral-400 text-sm font-medium">Loading Visualization...</p>
+              <p className="text-neutral-400 dark:text-neutral-500 text-xs mt-1">Preparing force-directed graph engine</p>
             </div>
           </div>
         }
@@ -937,27 +936,27 @@ function ArchitectureTab({ report }: { report: Report }) {
         <div className="space-y-5">
           {/* Header skeleton */}
           <div className="animate-pulse space-y-2">
-            <div className="h-7 bg-gray-200 rounded-lg w-72" />
-            <div className="h-4 bg-gray-200 rounded w-96" />
+            <div className="h-7 bg-neutral-200 dark:bg-dark-border rounded-lg w-72" />
+            <div className="h-4 bg-neutral-200 dark:bg-dark-border rounded w-96" />
           </div>
           {/* Detection badge skeleton */}
           <div className="card px-4 py-3 animate-pulse">
             <div className="flex gap-2">
               {[80, 60, 90, 70, 55, 75].map(w => (
-                <div key={w} className="h-5 bg-gray-200 rounded-full" style={{ width: w }} />
+                <div key={w} className="h-5 bg-neutral-200 dark:bg-dark-border rounded-full" style={{ width: w }} />
               ))}
             </div>
           </div>
           {/* View tabs skeleton */}
           <div className="flex gap-2 animate-pulse">
             {[180, 200, 170].map(w => (
-              <div key={w} className="h-10 bg-gray-200 rounded-xl" style={{ width: w }} />
+              <div key={w} className="h-10 bg-neutral-200 dark:bg-dark-border rounded-xl" style={{ width: w }} />
             ))}
           </div>
           {/* Stats row skeleton */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 animate-pulse">
             {[1, 2, 3, 4].map(i => (
-              <div key={i} className="h-16 bg-gray-200 rounded-xl" />
+              <div key={i} className="h-16 bg-neutral-200 dark:bg-dark-border rounded-xl" />
             ))}
           </div>
           {/* Canvas skeleton */}
@@ -965,12 +964,12 @@ function ArchitectureTab({ report }: { report: Report }) {
             className="card flex flex-col items-center justify-center gap-4 animate-pulse"
             style={{ height: 550 }}
           >
-            <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-indigo-50">
+            <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-indigo-50 dark:bg-indigo-900/20">
               <ServerStackIcon className="w-7 h-7 text-indigo-400 animate-pulse" />
             </div>
             <div className="text-center">
-              <p className="text-gray-600 text-sm font-semibold">Building Architecture Diagrams…</p>
-              <p className="text-gray-400 text-xs mt-1">Inferring components from your codebase analysis</p>
+              <p className="text-neutral-600 dark:text-neutral-400 text-sm font-semibold">Building Architecture Diagrams…</p>
+              <p className="text-neutral-400 dark:text-neutral-500 text-xs mt-1">Inferring components from your codebase analysis</p>
             </div>
             <div className="flex gap-1.5 mt-1">
               {[0, 0.15, 0.3].map(d => (
@@ -1018,7 +1017,7 @@ ol.toc li::marker { content: "" !important; }
     return (
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <p className="text-sm text-gray-500 flex items-center gap-2">
+          <p className="text-sm text-neutral-500 dark:text-neutral-400 flex items-center gap-2">
             <BookOpenIcon className="w-4 h-4" />
             Full enterprise report — document-style viewer
           </p>
@@ -1058,7 +1057,7 @@ ol.toc li::marker { content: "" !important; }
 
   return (
     <div className="card p-6">
-      <div className="prose prose-sm max-w-none text-gray-700 whitespace-pre-wrap font-mono text-xs leading-relaxed">
+      <div className="prose prose-sm max-w-none text-neutral-700 dark:text-neutral-300 whitespace-pre-wrap font-mono text-xs leading-relaxed">
         {content}
       </div>
     </div>
@@ -1075,12 +1074,12 @@ function OverviewTab({ report }: { report: Report }) {
   return (
     <div className="space-y-6">
       {/* Score rings in a card */}
-      <div className="card p-8">
-        <h3 className="text-lg font-bold text-gray-900 mb-6 flex items-center gap-2">
-          <ChartBarIcon className="w-5 h-5 text-primary-500" />
+      <div className="card p-6">
+        <h3 className="text-base font-bold text-neutral-900 dark:text-neutral-100 mb-5 flex items-center gap-2">
+          <ChartBarIcon className="w-4 h-4 text-neutral-400 dark:text-neutral-500" />
           Analysis Scores
         </h3>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
           {[
             { label: 'Code Quality', value: report.code_quality?.score ?? null },
             { label: 'Security', value: report.security_findings?.score ?? null },
@@ -1109,58 +1108,58 @@ function OverviewTab({ report }: { report: Report }) {
       </div>
 
       {exec && (
-        <div className="card p-6 md:p-8">
-          <h3 className="text-lg font-bold text-gray-900 mb-5 flex items-center gap-2">
-            <DocumentTextIcon className="w-5 h-5 text-primary-500" />
+        <div className="card p-5 md:p-6">
+          <h3 className="text-base font-bold text-neutral-900 dark:text-neutral-100 mb-4 flex items-center gap-2">
+            <DocumentTextIcon className="w-4 h-4 text-neutral-400 dark:text-neutral-500" />
             Executive Summary
           </h3>
-          <p className="text-gray-700 leading-relaxed mb-6 text-[15px]">{exec.summary}</p>
+          <p className="text-neutral-700 dark:text-neutral-300 leading-relaxed mb-5 text-sm">{exec.summary}</p>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-blue-50 rounded-xl p-5 border border-blue-100">
-              <h4 className="text-sm font-bold text-gray-900 mb-3 flex items-center gap-2">
-                <EyeIcon className="w-4 h-4 text-blue-500" />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="bg-blue-50 dark:bg-blue-900/20 rounded-xl p-4 border border-blue-100 dark:border-blue-800/50">
+              <h4 className="text-xs font-bold text-neutral-900 dark:text-neutral-100 mb-2.5 flex items-center gap-1.5">
+                <EyeIcon className="w-3.5 h-3.5 text-blue-500" />
                 Key Findings
               </h4>
-              <ul className="space-y-2.5">
+              <ul className="space-y-2">
                 {(exec.key_findings ?? []).map((f: string, i: number) => (
-                  <li key={i} className="flex items-start gap-2.5 text-sm text-gray-700">
-                    <InformationCircleIcon className="w-4 h-4 text-blue-500 mt-0.5 flex-shrink-0" />
+                  <li key={i} className="flex items-start gap-2 text-xs text-neutral-700 dark:text-neutral-300">
+                    <InformationCircleIcon className="w-3.5 h-3.5 text-blue-500 mt-0.5 flex-shrink-0" />
                     {f}
                   </li>
                 ))}
                 {(!exec.key_findings || exec.key_findings.length === 0) && (
-                  <li className="text-sm text-gray-400 italic">No key findings recorded.</li>
+                  <li className="text-xs text-neutral-400 italic">No key findings recorded.</li>
                 )}
               </ul>
             </div>
-            <div className="bg-amber-50 rounded-xl p-5 border border-amber-100">
-              <h4 className="text-sm font-bold text-gray-900 mb-3 flex items-center gap-2">
-                <LightBulbIcon className="w-4 h-4 text-amber-500" />
+            <div className="bg-amber-50 dark:bg-amber-900/20 rounded-xl p-4 border border-amber-100 dark:border-amber-800/50">
+              <h4 className="text-xs font-bold text-neutral-900 dark:text-neutral-100 mb-2.5 flex items-center gap-1.5">
+                <LightBulbIcon className="w-3.5 h-3.5 text-amber-500" />
                 Top Recommendations
               </h4>
-              <ul className="space-y-2.5">
+              <ul className="space-y-2">
                 {(exec.top_recommendations ?? []).map((r: string, i: number) => (
-                  <li key={i} className="flex items-start gap-2.5 text-sm text-gray-700">
-                    <LightBulbIcon className="w-4 h-4 text-amber-500 mt-0.5 flex-shrink-0" />
+                  <li key={i} className="flex items-start gap-2 text-xs text-neutral-700 dark:text-neutral-300">
+                    <LightBulbIcon className="w-3.5 h-3.5 text-amber-500 mt-0.5 flex-shrink-0" />
                     {r}
                   </li>
                 ))}
                 {(!exec.top_recommendations || exec.top_recommendations.length === 0) && (
-                  <li className="text-sm text-gray-400 italic">No recommendations recorded.</li>
+                  <li className="text-xs text-neutral-400 italic">No recommendations recorded.</li>
                 )}
               </ul>
             </div>
           </div>
 
-          <div className="mt-6 flex items-center gap-4 flex-wrap">
-            <div className="flex items-center gap-2 bg-gray-50 rounded-lg px-3 py-2">
-              <span className="text-xs text-gray-500">Overall Health:</span>
-              <span className="text-xs font-bold text-gray-800 bg-white rounded-md px-2 py-0.5 border border-gray-200">{exec.overall_health}</span>
+          <div className="mt-4 flex items-center gap-3 flex-wrap">
+            <div className="flex items-center gap-1.5 bg-neutral-50 dark:bg-dark-tertiary rounded-lg px-2.5 py-1.5">
+              <span className="text-xxs text-neutral-400">Overall Health:</span>
+              <span className="text-xxs font-bold text-neutral-800 dark:text-neutral-200 bg-white dark:bg-dark-secondary rounded-md px-1.5 py-0.5 border border-neutral-200 dark:border-dark-border">{exec.overall_health}</span>
             </div>
-            <div className="flex items-center gap-2 bg-gray-50 rounded-lg px-3 py-2">
-              <span className="text-xs text-gray-500">Risk Level:</span>
-              <span className={`text-xs font-bold px-2 py-0.5 rounded-md ${exec.risk_level === 'high' ? 'bg-red-100 text-red-700' : exec.risk_level === 'medium' ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'}`}>
+            <div className="flex items-center gap-1.5 bg-neutral-50 dark:bg-dark-tertiary rounded-lg px-2.5 py-1.5">
+              <span className="text-xxs text-neutral-400">Risk Level:</span>
+              <span className={`text-xxs font-bold px-1.5 py-0.5 rounded-md ${exec.risk_level === 'high' ? 'bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-400' : exec.risk_level === 'medium' ? 'bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400' : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'}`}>
                 {exec.risk_level}
               </span>
             </div>
@@ -1171,8 +1170,8 @@ function OverviewTab({ report }: { report: Report }) {
 
       {report.summary && (
         <div className="card p-6">
-          <h3 className="text-lg font-bold text-gray-900 mb-3">Summary</h3>
-          <p className="text-gray-700 leading-relaxed whitespace-pre-line">{report.summary}</p>
+          <h3 className="text-lg font-bold text-neutral-900 dark:text-neutral-100 mb-3">Summary</h3>
+          <p className="text-neutral-700 dark:text-neutral-300 leading-relaxed whitespace-pre-line">{report.summary}</p>
         </div>
       )}
     </div>
@@ -1322,7 +1321,7 @@ function VsTreeNode({
   if (typeof node === 'string') {
     return (
       <div className="flex items-center gap-1 select-none" style={{ paddingLeft: depth * 16 + 8 }}>
-        <span className="text-[11px] text-gray-400 font-mono italic py-0.5">{node}</span>
+        <span className="text-[11px] text-neutral-400 dark:text-neutral-500 font-mono italic py-0.5">{node}</span>
       </div>
     );
   }
@@ -1356,13 +1355,13 @@ function VsTreeNode({
           onClick={() => setOpen((v) => !v)}
         >
           <span className="w-5 h-6 flex items-center justify-center flex-shrink-0">
-            {open ? <ChevronDownIcon className="w-3 h-3 text-gray-400" /> : <ChevronRightSmIcon className="w-3 h-3 text-gray-400" />}
+            {open ? <ChevronDownIcon className="w-3 h-3 text-neutral-400 dark:text-neutral-500" /> : <ChevronRightSmIcon className="w-3 h-3 text-neutral-400 dark:text-neutral-500" />}
           </span>
           <span className="w-5 h-6 flex items-center justify-center flex-shrink-0">
             {open ? <FolderOpenIcon className="w-4 h-4 text-[#dcb67a]" /> : <FolderIcon className="w-4 h-4 text-[#dcb67a]" />}
           </span>
           <span className="text-[13px] text-[#cccccc] font-normal leading-6 ml-1 truncate">{n.name}</span>
-          <span className="ml-auto mr-2 text-[10px] text-gray-500 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0">
+          <span className="ml-auto mr-2 text-[10px] text-neutral-500 dark:text-neutral-400 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0">
             {countFiles(n)} files
           </span>
         </div>
@@ -1410,7 +1409,7 @@ function VsTreeNode({
         {n.name}
       </span>
       {n.size != null && n.size > 0 && (
-        <span className="ml-auto mr-2 text-[10px] text-gray-500 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0">
+        <span className="ml-auto mr-2 text-[10px] text-neutral-500 dark:text-neutral-400 opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0">
           {formatBytes(n.size)}
         </span>
       )}
@@ -1424,10 +1423,10 @@ function FileContentViewer({ node, path }: { node: FsNode | null; path: string }
 
   if (!node) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center bg-[#1e1e1e] text-gray-500 select-none">
-        <FolderOpenIcon className="w-12 h-12 text-gray-600 mb-3" />
+      <div className="flex-1 flex flex-col items-center justify-center bg-[#1e1e1e] text-neutral-500 dark:text-neutral-400 select-none">
+        <FolderOpenIcon className="w-12 h-12 text-neutral-600 dark:text-neutral-400 mb-3" />
         <p className="text-[13px]">Select a file to view its contents</p>
-        <p className="text-[11px] text-gray-600 mt-1">Click any file in the explorer</p>
+        <p className="text-[11px] text-neutral-600 dark:text-neutral-400 mt-1">Click any file in the explorer</p>
         <div className="mt-4 flex items-center gap-1.5 text-[11px] text-purple-500/70 bg-purple-500/5 border border-purple-500/20 rounded-lg px-3 py-2">
           <SparklesIcon className="w-3.5 h-3.5 flex-shrink-0" />
           AI insights will appear below the editor
@@ -1471,8 +1470,8 @@ function FileContentViewer({ node, path }: { node: FsNode | null; path: string }
       <div className="bg-[#1e1e1e] border-b border-[#3c3c3c] px-3 py-1 flex items-center gap-1 flex-shrink-0 overflow-x-auto">
         {segments.map((seg, i) => (
           <span key={i} className="flex items-center gap-1">
-            {i > 0 && <ChevronRightSmIcon className="w-3 h-3 text-gray-600 flex-shrink-0" />}
-            <span className={`text-[11px] font-mono truncate ${i === segments.length - 1 ? 'text-[#cccccc]' : 'text-gray-500'}`}>
+            {i > 0 && <ChevronRightSmIcon className="w-3 h-3 text-neutral-600 dark:text-neutral-400 flex-shrink-0" />}
+            <span className={`text-[11px] font-mono truncate ${i === segments.length - 1 ? 'text-[#cccccc]' : 'text-neutral-500 dark:text-neutral-400'}`}>
               {seg}
             </span>
           </span>
@@ -1485,14 +1484,14 @@ function FileContentViewer({ node, path }: { node: FsNode | null; path: string }
           {/* Copy button */}
           <button
             onClick={handleCopy}
-            className="absolute top-2 right-3 z-10 text-[11px] text-gray-400 hover:text-gray-200 bg-[#2d2d2d] hover:bg-[#3c3c3c] border border-[#4c4c4c] rounded px-2 py-0.5 transition-colors"
+            className="absolute top-2 right-3 z-10 text-[11px] text-neutral-400 dark:text-neutral-500 hover:text-neutral-200 bg-[#2d2d2d] hover:bg-[#3c3c3c] border border-[#4c4c4c] rounded px-2 py-0.5 transition-colors"
           >
             {copied ? '✓ Copied' : 'Copy'}
           </button>
           {/* Line numbers + code */}
           <div className="flex font-mono text-[12px] leading-5">
             {/* Line numbers */}
-            <div className="text-right text-gray-600 select-none px-3 pt-3 pb-3 bg-[#1e1e1e] border-r border-[#3c3c3c] flex-shrink-0"
+            <div className="text-right text-neutral-600 dark:text-neutral-400 select-none px-3 pt-3 pb-3 bg-[#1e1e1e] border-r border-[#3c3c3c] flex-shrink-0"
               style={{ minWidth: '3rem' }}>
               {node.content.split('\n').map((_, i) => (
                 <div key={i} className="leading-5">{i + 1}</div>
@@ -1505,10 +1504,10 @@ function FileContentViewer({ node, path }: { node: FsNode | null; path: string }
           </div>
         </div>
       ) : (
-        <div className="flex-1 flex flex-col items-center justify-center text-gray-500">
-          <CodeBracketIcon className="w-10 h-10 text-gray-600 mb-3" />
+        <div className="flex-1 flex flex-col items-center justify-center text-neutral-500 dark:text-neutral-400">
+          <CodeBracketIcon className="w-10 h-10 text-neutral-600 dark:text-neutral-400 mb-3" />
           <p className="text-[13px]">Binary or non-text file</p>
-          <p className="text-[11px] text-gray-600 mt-1">{formatBytes(node.size)}</p>
+          <p className="text-[11px] text-neutral-600 dark:text-neutral-400 mt-1">{formatBytes(node.size)}</p>
         </div>
       )}
 
@@ -1590,7 +1589,7 @@ function FileInsightPanel({
         <span className="text-[12px] font-semibold text-purple-300 tracking-wide uppercase">
           AI File Insight
         </span>
-        <span className="ml-1 text-[11px] text-gray-500 font-mono truncate max-w-[300px]">{path}</span>
+        <span className="ml-1 text-[11px] text-neutral-500 dark:text-neutral-400 font-mono truncate max-w-[300px]">{path}</span>
         {insight && (
           <span className={`ml-auto text-[10px] font-bold uppercase rounded border px-1.5 py-0.5 ${complexityColor[insight.complexity]}`}>
             {insight.complexity} complexity
@@ -1601,7 +1600,7 @@ function FileInsightPanel({
       {/* Body */}
       <div className="p-4">
         {loading && (
-          <div className="flex items-center gap-3 text-gray-400">
+          <div className="flex items-center gap-3 text-neutral-400 dark:text-neutral-500">
             <svg className="animate-spin w-4 h-4 text-purple-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
@@ -1624,13 +1623,13 @@ function FileInsightPanel({
               <p className="text-[11px] font-semibold text-purple-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
                 <EyeIcon className="w-3.5 h-3.5" /> What this file does
               </p>
-              <p className="text-[13px] text-gray-200 leading-relaxed mb-3">
+              <p className="text-[13px] text-neutral-200 leading-relaxed mb-3">
                 {insight.what_it_does}
               </p>
               {insight.key_responsibilities.length > 0 && (
                 <ul className="space-y-1">
                   {insight.key_responsibilities.map((r, i) => (
-                    <li key={i} className="flex items-start gap-2 text-[12px] text-gray-300">
+                    <li key={i} className="flex items-start gap-2 text-[12px] text-neutral-300 dark:text-neutral-600">
                       <CheckCircleIcon className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0 mt-0.5" />
                       {r}
                     </li>
@@ -1647,7 +1646,7 @@ function FileInsightPanel({
               {insight.what_needs_to_change.length > 0 ? (
                 <ul className="space-y-1.5">
                   {insight.what_needs_to_change.map((c, i) => (
-                    <li key={i} className="flex items-start gap-2 text-[12px] text-gray-300">
+                    <li key={i} className="flex items-start gap-2 text-[12px] text-neutral-300 dark:text-neutral-600">
                       <span className="flex-shrink-0 w-4 h-4 rounded-full bg-amber-400/20 border border-amber-400/40 text-amber-300 text-[9px] font-bold flex items-center justify-center mt-0.5">
                         {i + 1}
                       </span>
@@ -1706,7 +1705,7 @@ function StructureTab({ report, reportId }: { report: Report; reportId: string }
           { label: 'Root', value: folder.name, color: 'text-emerald-400' },
         ].map((s) => (
           <div key={s.label} className="bg-[#1e1e1e] rounded-lg p-3 border border-[#3c3c3c]">
-            <p className="text-[10px] text-gray-500 uppercase tracking-widest mb-1">{s.label}</p>
+            <p className="text-[10px] text-neutral-500 dark:text-neutral-400 uppercase tracking-widest mb-1">{s.label}</p>
             <p className={`text-lg font-bold font-mono ${s.color}`}>{s.value}</p>
           </div>
         ))}
@@ -1721,16 +1720,16 @@ function StructureTab({ report, reportId }: { report: Report; reportId: string }
             <div className="w-3 h-3 rounded-full bg-[#febc2e]" />
             <div className="w-3 h-3 rounded-full bg-[#28c840]" />
           </div>
-          <span className="text-xs text-gray-300 font-medium tracking-wide uppercase select-none">
+          <span className="text-xs text-neutral-300 dark:text-neutral-600 font-medium tracking-wide uppercase select-none">
             Explorer — {folder.name}
           </span>
           <div className="ml-auto flex items-center gap-2">
             <button onClick={() => setExpandKey(k => k + 1)} title="Expand all"
-              className="text-gray-400 hover:text-gray-200 transition-colors">
+              className="text-neutral-400 dark:text-neutral-500 hover:text-neutral-200 transition-colors">
               <ChevronUpDownIcon className="w-4 h-4" />
             </button>
             <button onClick={() => { setCollapseKey(k => k + 1); setSelectedFile(null); }} title="Collapse all"
-              className="text-gray-400 hover:text-gray-200 transition-colors text-xs font-mono">
+              className="text-neutral-400 dark:text-neutral-500 hover:text-neutral-200 transition-colors text-xs font-mono">
               ⊟
             </button>
           </div>
@@ -1742,16 +1741,16 @@ function StructureTab({ report, reportId }: { report: Report; reportId: string }
           <div className="flex flex-col bg-[#252526] border-r border-[#3c3c3c] flex-shrink-0" style={{ width: 240 }}>
             {/* Search */}
             <div className="px-2 py-1.5 border-b border-[#3c3c3c] flex items-center gap-1.5">
-              <MagnifyingGlassIcon className="w-3 h-3 text-gray-500 flex-shrink-0" />
+              <MagnifyingGlassIcon className="w-3 h-3 text-neutral-500 dark:text-neutral-400 flex-shrink-0" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search files…"
-                className="flex-1 bg-transparent text-[11px] text-gray-300 placeholder-gray-600 outline-none font-mono min-w-0"
+                className="flex-1 bg-transparent text-[11px] text-neutral-300 dark:text-neutral-600 placeholder-neutral-500 outline-none font-mono min-w-0"
               />
               {searchQuery && (
-                <button onClick={() => setSearchQuery('')} className="text-gray-500 hover:text-gray-300 text-xs flex-shrink-0">✕</button>
+                <button onClick={() => setSearchQuery('')} className="text-neutral-500 dark:text-neutral-400 hover:text-neutral-300 dark:text-neutral-600 text-xs flex-shrink-0">✕</button>
               )}
             </div>
 
@@ -1777,7 +1776,7 @@ function StructureTab({ report, reportId }: { report: Report; reportId: string }
                 const n = c as FsNode;
                 return n.type === 'file' && !n.name.toLowerCase().includes(searchQuery.toLowerCase());
               }) && (
-                <p className="text-center text-[11px] text-gray-500 py-6 font-mono px-2">
+                <p className="text-center text-[11px] text-neutral-500 dark:text-neutral-400 py-6 font-mono px-2">
                   No matches for "{searchQuery}"
                 </p>
               )}
@@ -1785,7 +1784,7 @@ function StructureTab({ report, reportId }: { report: Report; reportId: string }
 
             {/* Sidebar status */}
             <div className="px-2 py-1 border-t border-[#3c3c3c] bg-[#1e1e1e]">
-              <span className="text-[10px] text-gray-500 font-mono">{totalFiles} files · {totalDirs} folders</span>
+              <span className="text-[10px] text-neutral-500 dark:text-neutral-400 font-mono">{totalFiles} files · {totalDirs} folders</span>
             </div>
           </div>
 
@@ -1806,7 +1805,7 @@ function StructureTab({ report, reportId }: { report: Report; reportId: string }
       {/* File-type breakdown */}
       {topExts.length > 0 && (
         <div className="card p-5">
-          <h3 className="text-sm font-bold text-gray-900 mb-4 flex items-center gap-2">
+          <h3 className="text-sm font-bold text-neutral-900 dark:text-neutral-100 mb-4 flex items-center gap-2">
             <CodeBracketIcon className="w-4 h-4 text-primary-500" />
             File Type Breakdown
           </h3>
@@ -1822,14 +1821,14 @@ function StructureTab({ report, reportId }: { report: Report; reportId: string }
                       {info.icon}
                     </span>
                   ) : (
-                    <span className="text-[11px] w-10 text-center flex-shrink-0 text-gray-400">.{ext}</span>
+                    <span className="text-[11px] w-10 text-center flex-shrink-0 text-neutral-400 dark:text-neutral-500">.{ext}</span>
                   )}
-                  <div className="flex-1 h-1.5 rounded-full bg-gray-100 overflow-hidden">
+                  <div className="flex-1 h-1.5 rounded-full bg-neutral-100 overflow-hidden">
                     <div className="h-full rounded-full transition-all duration-500"
                       style={{ width: `${pct}%`, backgroundColor: info?.color ?? '#888' }} />
                   </div>
-                  <span className="text-xs text-gray-500 w-8 text-right">{count}</span>
-                  <span className="text-xs text-gray-400 w-8 text-right">{pct}%</span>
+                  <span className="text-xs text-neutral-500 dark:text-neutral-400 w-8 text-right">{count}</span>
+                  <span className="text-xs text-neutral-400 dark:text-neutral-500 w-8 text-right">{pct}%</span>
                 </div>
               );
             })}
@@ -1840,7 +1839,7 @@ function StructureTab({ report, reportId }: { report: Report; reportId: string }
       {/* Architecture overview */}
       {report.tech_stack && (
         <div className="card p-6">
-          <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+          <h3 className="text-lg font-bold text-neutral-900 dark:text-neutral-100 mb-4 flex items-center gap-2">
             <CpuChipIcon className="w-5 h-5 text-primary-500" />
             Architecture Overview
           </h3>
@@ -1855,9 +1854,9 @@ function StructureTab({ report, reportId }: { report: Report; reportId: string }
               ]
                 .filter((i) => i.value)
                 .map((item) => (
-                  <div key={item.label} className="bg-gray-50 rounded-xl p-4 border border-gray-100">
-                    <div className="text-xs text-gray-500 mb-1 font-medium">{item.label}</div>
-                    <div className="text-sm font-bold text-gray-900 capitalize">
+                  <div key={item.label} className="bg-neutral-50 rounded-xl p-4 border border-neutral-100">
+                    <div className="text-xs text-neutral-500 dark:text-neutral-400 mb-1 font-medium">{item.label}</div>
+                    <div className="text-sm font-bold text-neutral-900 dark:text-neutral-100 capitalize">
                       {String(item.value).replace(/_/g, ' ')}
                     </div>
                   </div>
@@ -1887,7 +1886,7 @@ function TechStackTab({ report }: { report: Report }) {
     <div className="space-y-6">
       {Boolean(ts.primary_language) && (
         <div className="card p-6">
-          <h3 className="text-lg font-bold text-gray-900 mb-3 flex items-center gap-2">
+          <h3 className="text-lg font-bold text-neutral-900 dark:text-neutral-100 mb-3 flex items-center gap-2">
             <CpuChipIcon className="w-5 h-5 text-primary-500" />
             Primary Language
           </h3>
@@ -1899,16 +1898,16 @@ function TechStackTab({ report }: { report: Report }) {
 
       {Object.keys(stack).length > 0 && (
         <div className="card p-6">
-          <h3 className="text-lg font-bold text-gray-900 mb-4">Technology Categories</h3>
+          <h3 className="text-lg font-bold text-neutral-900 dark:text-neutral-100 mb-4">Technology Categories</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {Object.entries(stack).map(([category, items]) => (
-              <div key={category} className="bg-gray-50 rounded-xl p-4 border border-gray-100">
-                <h4 className="text-xs font-bold text-gray-500 mb-2.5 uppercase tracking-wider">
+              <div key={category} className="bg-neutral-50 rounded-xl p-4 border border-neutral-100">
+                <h4 className="text-xs font-bold text-neutral-500 dark:text-neutral-400 mb-2.5 uppercase tracking-wider">
                   {category.replace(/_/g, ' ')}
                 </h4>
                 <div className="flex flex-wrap gap-2">
                   {(Array.isArray(items) ? items : [String(items)]).map((item: unknown, i: number) => (
-                    <span key={i} className="bg-white border border-gray-200 text-gray-700 text-xs px-2.5 py-1.5 rounded-lg font-medium shadow-sm">
+                    <span key={i} className="bg-white border border-neutral-200 text-neutral-700 dark:text-neutral-300 text-xs px-2.5 py-1.5 rounded-lg font-medium shadow-sm">
                       {String(item)}
                     </span>
                   ))}
@@ -1921,10 +1920,10 @@ function TechStackTab({ report }: { report: Report }) {
 
       {Array.isArray(patterns.design_patterns_found) && (patterns.design_patterns_found as string[]).length > 0 && (
         <div className="card p-6">
-          <h3 className="text-lg font-bold text-gray-900 mb-3">Design Patterns Found</h3>
+          <h3 className="text-lg font-bold text-neutral-900 dark:text-neutral-100 mb-3">Design Patterns Found</h3>
           <div className="flex flex-wrap gap-2">
             {(patterns.design_patterns_found as string[]).map((p, i) => (
-              <span key={i} className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs px-3 py-1.5 rounded-lg font-semibold">
+              <span key={i} className="bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 text-xs px-3 py-1.5 rounded-lg font-semibold">
                 {p}
               </span>
             ))}
@@ -1934,13 +1933,13 @@ function TechStackTab({ report }: { report: Report }) {
 
       {Array.isArray(patterns.anti_patterns_found) && (patterns.anti_patterns_found as string[]).length > 0 && (
         <div className="card p-6">
-          <h3 className="text-lg font-bold text-gray-900 mb-3 flex items-center gap-2">
+          <h3 className="text-lg font-bold text-neutral-900 dark:text-neutral-100 mb-3 flex items-center gap-2">
             <ExclamationTriangleIcon className="w-5 h-5 text-orange-500" />
             Anti-Patterns Found
           </h3>
           <div className="space-y-2">
             {(patterns.anti_patterns_found as string[]).map((p, i) => (
-              <div key={i} className="flex items-start gap-2 text-sm text-orange-700 bg-orange-50 rounded-xl p-3 border border-orange-100">
+              <div key={i} className="flex items-start gap-2 text-sm text-orange-700 dark:text-orange-400 bg-orange-50 dark:bg-orange-900/20 rounded-xl p-3 border border-orange-100">
                 <ExclamationTriangleIcon className="w-4 h-4 mt-0.5 flex-shrink-0" />
                 {p}
               </div>
@@ -1951,7 +1950,7 @@ function TechStackTab({ report }: { report: Report }) {
 
       {Object.keys(depAnalysis).length > 0 && (
         <div className="card p-6">
-          <h3 className="text-lg font-bold text-gray-900 mb-4">Dependency Analysis</h3>
+          <h3 className="text-lg font-bold text-neutral-900 dark:text-neutral-100 mb-4">Dependency Analysis</h3>
           {depAnalysis.total_dependencies != null && (
             <div className="mb-4 inline-flex items-center gap-2 bg-primary-50 text-primary-700 px-4 py-2 rounded-xl border border-primary-200 font-medium text-sm">
               <strong>Total Dependencies:</strong> {String(depAnalysis.total_dependencies)}
@@ -1967,13 +1966,13 @@ function TechStackTab({ report }: { report: Report }) {
                 heavy_dependencies: 'Heavy Dependencies',
               };
               const colors: Record<string, string> = {
-                outdated_concerns: 'bg-amber-50 text-amber-700 border-amber-100',
+                outdated_concerns: 'bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 border-amber-100 dark:border-amber-800/50',
                 security_concerns: 'bg-red-50 text-red-700 border-red-100',
-                heavy_dependencies: 'bg-gray-50 text-gray-700 border-gray-100',
+                heavy_dependencies: 'bg-neutral-50 text-neutral-700 dark:text-neutral-300 border-neutral-100',
               };
               return (
                 <div key={key}>
-                  <h4 className="text-sm font-bold text-gray-700 mb-2">{labels[key]}</h4>
+                  <h4 className="text-sm font-bold text-neutral-700 dark:text-neutral-300 mb-2">{labels[key]}</h4>
                   <ul className="space-y-1">
                     {items.map((item, i) => (
                       <li key={i} className={`text-sm rounded-xl p-2.5 border ${colors[key]}`}>{item}</li>
@@ -2014,11 +2013,11 @@ function SecurityTab({ report }: { report: Report }) {
         <ScoreRing value={sec.score} label="Security Score" />
         <div className="flex-1 grid grid-cols-2 sm:grid-cols-4 gap-4">
           {(['critical', 'high', 'medium', 'low'] as const).map((sev) => (
-            <div key={sev} className="text-center bg-gray-50 rounded-xl p-3">
+            <div key={sev} className="text-center bg-neutral-50 rounded-xl p-3">
               <div className={`text-2xl font-black ${sev === 'critical' ? 'text-red-600' : sev === 'high' ? 'text-orange-600' : sev === 'medium' ? 'text-amber-600' : 'text-emerald-600'}`}>
                 {groupedVulns[sev]?.length ?? 0}
               </div>
-              <div className="text-xs text-gray-500 capitalize font-medium">{sev}</div>
+              <div className="text-xs text-neutral-500 dark:text-neutral-400 capitalize font-medium">{sev}</div>
             </div>
           ))}
         </div>
@@ -2026,25 +2025,25 @@ function SecurityTab({ report }: { report: Report }) {
 
       {vulns.length > 0 && (
         <div className="card overflow-hidden">
-          <div className="p-6 border-b border-gray-100">
-            <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
+          <div className="p-6 border-b border-neutral-100">
+            <h3 className="text-lg font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
               <ExclamationTriangleIcon className="w-5 h-5 text-red-500" />
               Vulnerabilities ({vulns.length})
             </h3>
           </div>
-          <div className="divide-y divide-gray-50">
+          <div className="divide-y divide-neutral-50 dark:divide-neutral-800">
             {vulns.map((v, i) => (
-              <div key={i} className="p-5 hover:bg-gray-50/50 transition-colors">
+              <div key={i} className="p-5 hover:bg-neutral-50/50 dark:hover:bg-dark-hover/50 transition-colors">
                 <div className="flex items-start justify-between mb-2">
                   <div className="flex items-center gap-3">
                     <span className={`inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold border ${severityColor[v.severity]}`}>{v.severity.toUpperCase()}</span>
-                    <span className="font-semibold text-gray-900">{v.type}</span>
+                    <span className="font-semibold text-neutral-900 dark:text-neutral-100">{v.type}</span>
                   </div>
-                  <span className="text-xs text-gray-400 bg-gray-50 px-2 py-1 rounded-md">{v.owasp_category}</span>
+                  <span className="text-xs text-neutral-400 dark:text-neutral-500 bg-neutral-50 px-2 py-1 rounded-md">{v.owasp_category}</span>
                 </div>
-                <p className="text-sm text-gray-600 mb-2">{v.description}</p>
+                <p className="text-sm text-neutral-600 dark:text-neutral-400 mb-2">{v.description}</p>
                 {v.recommendation && (
-                  <div className="flex items-start gap-2 bg-blue-50 rounded-xl p-3 border border-blue-100">
+                  <div className="flex items-start gap-2 bg-blue-50 dark:bg-blue-900/20 rounded-xl p-3 border border-blue-100 dark:border-blue-800/50">
                     <LightBulbIcon className="w-4 h-4 text-blue-500 mt-0.5 flex-shrink-0" />
                     <p className="text-sm text-blue-800">{v.recommendation}</p>
                   </div>
@@ -2057,17 +2056,17 @@ function SecurityTab({ report }: { report: Report }) {
 
       {secrets.length > 0 && (
         <div className="card p-6">
-          <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+          <h3 className="text-lg font-bold text-neutral-900 dark:text-neutral-100 mb-4 flex items-center gap-2">
             <ExclamationTriangleIcon className="w-5 h-5 text-amber-500" />
             Hardcoded Secrets ({secrets.length})
           </h3>
           <div className="space-y-3">
             {secrets.map((s, i) => (
-              <div key={i} className="flex items-center gap-4 bg-amber-50 rounded-xl p-3 border border-amber-100">
+              <div key={i} className="flex items-center gap-4 bg-amber-50 dark:bg-amber-900/20 rounded-xl p-3 border border-amber-100 dark:border-amber-800/50">
                 <span className={`inline-flex items-center px-2 py-0.5 rounded-lg text-xs font-bold border ${severityColor[s.severity] || 'bg-amber-100 text-amber-800 border-amber-200'}`}>{s.severity}</span>
                 <div className="flex-1">
-                  <span className="text-sm font-semibold text-gray-900">{s.type}</span>
-                  <span className="text-sm text-gray-500 ml-3">in <code className="text-xs bg-white px-1.5 py-0.5 rounded border border-gray-200">{s.file}</code></span>
+                  <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">{s.type}</span>
+                  <span className="text-sm text-neutral-500 dark:text-neutral-400 ml-3">in <code className="text-xs bg-white px-1.5 py-0.5 rounded border border-neutral-200">{s.file}</code></span>
                 </div>
               </div>
             ))}
@@ -2079,10 +2078,10 @@ function SecurityTab({ report }: { report: Report }) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {authConcerns.length > 0 && (
             <div className="card p-6">
-              <h4 className="text-sm font-bold text-gray-900 mb-3 uppercase tracking-wider">Authentication Concerns</h4>
+              <h4 className="text-sm font-bold text-neutral-900 dark:text-neutral-100 mb-3 uppercase tracking-wider">Authentication Concerns</h4>
               <ul className="space-y-2">
                 {authConcerns.map((c, i) => (
-                  <li key={i} className="flex items-start gap-2 text-sm text-gray-700">
+                  <li key={i} className="flex items-start gap-2 text-sm text-neutral-700 dark:text-neutral-300">
                     <ExclamationTriangleIcon className="w-4 h-4 text-orange-500 mt-0.5 flex-shrink-0" />
                     {c}
                   </li>
@@ -2092,10 +2091,10 @@ function SecurityTab({ report }: { report: Report }) {
           )}
           {dataConcerns.length > 0 && (
             <div className="card p-6">
-              <h4 className="text-sm font-bold text-gray-900 mb-3 uppercase tracking-wider">Data Handling Concerns</h4>
+              <h4 className="text-sm font-bold text-neutral-900 dark:text-neutral-100 mb-3 uppercase tracking-wider">Data Handling Concerns</h4>
               <ul className="space-y-2">
                 {dataConcerns.map((c, i) => (
-                  <li key={i} className="flex items-start gap-2 text-sm text-gray-700">
+                  <li key={i} className="flex items-start gap-2 text-sm text-neutral-700 dark:text-neutral-300">
                     <ExclamationTriangleIcon className="w-4 h-4 text-orange-500 mt-0.5 flex-shrink-0" />
                     {c}
                   </li>
@@ -2122,12 +2121,12 @@ function QualityTab({ report }: { report: Report }) {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {[
           { label: 'Quality Score', value: String(Math.round(cq.score)), color: scoreColor(cq.score) },
-          { label: 'Maintainability', value: cq.maintainability, color: 'text-gray-900' },
-          { label: 'Readability', value: cq.readability, color: 'text-gray-900' },
-          { label: 'Documentation', value: cq.documentation_level, color: 'text-gray-900' },
+          { label: 'Maintainability', value: cq.maintainability, color: 'text-neutral-900 dark:text-neutral-100' },
+          { label: 'Readability', value: cq.readability, color: 'text-neutral-900 dark:text-neutral-100' },
+          { label: 'Documentation', value: cq.documentation_level, color: 'text-neutral-900 dark:text-neutral-100' },
         ].map((item) => (
           <div key={item.label} className="card p-5">
-            <div className="text-xs text-gray-500 mb-1 font-medium uppercase tracking-wide">{item.label}</div>
+            <div className="text-xs text-neutral-500 dark:text-neutral-400 mb-1 font-medium uppercase tracking-wide">{item.label}</div>
             <div className={`text-lg font-semibold capitalize ${item.color}`}>{item.value}</div>
           </div>
         ))}
@@ -2135,21 +2134,21 @@ function QualityTab({ report }: { report: Report }) {
 
       {(cq.code_smells ?? []).length > 0 ? (
         <div className="card overflow-hidden">
-          <div className="p-6 border-b border-gray-100">
-            <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
+          <div className="p-6 border-b border-neutral-100">
+            <h3 className="text-lg font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
               <ExclamationTriangleIcon className="w-5 h-5 text-amber-500" />
               Code Smells ({(cq.code_smells ?? []).length})
             </h3>
           </div>
-          <div className="divide-y divide-gray-50">
+          <div className="divide-y divide-neutral-50 dark:divide-neutral-800">
             {(cq.code_smells ?? []).map((smell, i) => (
-              <div key={i} className="p-5 hover:bg-gray-50/50 transition-colors">
+              <div key={i} className="p-5 hover:bg-neutral-50/50 dark:hover:bg-dark-hover/50 transition-colors">
                 <div className="flex items-center gap-3 mb-2">
                   <span className={`inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold border ${severityColor[smell.severity] || 'bg-amber-100 text-amber-800 border-amber-200'}`}>{smell.severity}</span>
-                  <span className="font-semibold text-gray-900">{smell.type}</span>
-                  {smell.location && <span className="text-xs text-gray-400 ml-auto font-mono bg-gray-50 px-2 py-0.5 rounded">{smell.location}</span>}
+                  <span className="font-semibold text-neutral-900 dark:text-neutral-100">{smell.type}</span>
+                  {smell.location && <span className="text-xs text-neutral-400 dark:text-neutral-500 ml-auto font-mono bg-neutral-50 px-2 py-0.5 rounded">{smell.location}</span>}
                 </div>
-                <p className="text-sm text-gray-600">{smell.description}</p>
+                <p className="text-sm text-neutral-600 dark:text-neutral-400">{smell.description}</p>
               </div>
             ))}
           </div>
@@ -2157,8 +2156,8 @@ function QualityTab({ report }: { report: Report }) {
       ) : (
         <div className="card p-10 flex flex-col items-center text-center">
           <IllustrationSuccess className="w-32 h-32 mb-4" />
-          <h3 className="text-lg font-bold text-gray-900">No Code Smells Detected</h3>
-          <p className="text-gray-500 mt-1">Your codebase looks clean. Great job!</p>
+          <h3 className="text-lg font-bold text-neutral-900 dark:text-neutral-100">No Code Smells Detected</h3>
+          <p className="text-neutral-500 dark:text-neutral-400 mt-1">Your codebase looks clean. Great job!</p>
         </div>
       )}
     </div>
@@ -2188,16 +2187,16 @@ function PerformanceTab({ report }: { report: Report }) {
           <ScoreRing value={score} label="Performance Score" size={140} />
         </div>
         <div className="card p-6 md:col-span-2">
-          <h3 className="text-lg font-bold text-gray-900 mb-4">Quick Summary</h3>
+          <h3 className="text-lg font-bold text-neutral-900 dark:text-neutral-100 mb-4">Quick Summary</h3>
           <div className="grid grid-cols-3 gap-4 text-center">
             {[
               { label: 'Bottlenecks', value: bottlenecks.length, color: bottlenecks.length > 0 ? 'text-red-600' : 'text-emerald-600' },
               { label: 'Optimizations', value: optimizations.length, color: 'text-amber-600' },
               { label: 'Resource Concerns', value: resourceConcerns.length, color: resourceConcerns.length > 0 ? 'text-orange-600' : 'text-emerald-600' },
             ].map((item) => (
-              <div key={item.label} className="bg-gray-50 rounded-xl p-4">
+              <div key={item.label} className="bg-neutral-50 rounded-xl p-4">
                 <div className={`text-3xl font-black ${item.color}`}>{item.value}</div>
-                <div className="text-xs text-gray-500 font-medium mt-1">{item.label}</div>
+                <div className="text-xs text-neutral-500 dark:text-neutral-400 font-medium mt-1">{item.label}</div>
               </div>
             ))}
           </div>
@@ -2206,22 +2205,22 @@ function PerformanceTab({ report }: { report: Report }) {
 
       {bottlenecks.length > 0 ? (
         <div className="card overflow-hidden">
-          <div className="p-6 border-b border-gray-100">
-            <h3 className="text-lg font-bold text-gray-900 flex items-center gap-2">
+          <div className="p-6 border-b border-neutral-100">
+            <h3 className="text-lg font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-2">
               <ExclamationTriangleIcon className="w-5 h-5 text-amber-500" />
               Performance Bottlenecks ({bottlenecks.length})
             </h3>
           </div>
-          <div className="divide-y divide-gray-50">
+          <div className="divide-y divide-neutral-50 dark:divide-neutral-800">
             {bottlenecks.map((b, i) => (
-              <div key={i} className="p-5 hover:bg-gray-50/50 transition-colors">
+              <div key={i} className="p-5 hover:bg-neutral-50/50 dark:hover:bg-dark-hover/50 transition-colors">
                 <div className="flex items-center gap-3 mb-2">
-                  <span className="font-semibold text-gray-900">{b.type ?? 'Unknown'}</span>
-                  {b.location && <span className="text-xs text-gray-400 font-mono bg-gray-50 px-2 py-0.5 rounded">{b.location}</span>}
+                  <span className="font-semibold text-neutral-900 dark:text-neutral-100">{b.type ?? 'Unknown'}</span>
+                  {b.location && <span className="text-xs text-neutral-400 dark:text-neutral-500 font-mono bg-neutral-50 px-2 py-0.5 rounded">{b.location}</span>}
                 </div>
-                <p className="text-sm text-gray-600 mb-2"><strong>Impact:</strong> {b.impact ?? 'N/A'}</p>
+                <p className="text-sm text-neutral-600 dark:text-neutral-400 mb-2"><strong>Impact:</strong> {b.impact ?? 'N/A'}</p>
                 {b.recommendation && (
-                  <div className="flex items-start gap-2 bg-blue-50 rounded-xl p-3 border border-blue-100">
+                  <div className="flex items-start gap-2 bg-blue-50 dark:bg-blue-900/20 rounded-xl p-3 border border-blue-100 dark:border-blue-800/50">
                     <LightBulbIcon className="w-4 h-4 text-blue-500 mt-0.5 flex-shrink-0" />
                     <p className="text-sm text-blue-800">{b.recommendation}</p>
                   </div>
@@ -2233,20 +2232,20 @@ function PerformanceTab({ report }: { report: Report }) {
       ) : (
         <div className="card p-10 flex flex-col items-center text-center">
           <IllustrationSuccess className="w-32 h-32 mb-4" />
-          <h3 className="text-lg font-bold text-gray-900">No Major Bottlenecks</h3>
-          <p className="text-gray-500 mt-1">No significant performance bottlenecks detected.</p>
+          <h3 className="text-lg font-bold text-neutral-900 dark:text-neutral-100">No Major Bottlenecks</h3>
+          <p className="text-neutral-500 dark:text-neutral-400 mt-1">No significant performance bottlenecks detected.</p>
         </div>
       )}
 
       {optimizations.length > 0 && (
         <div className="card p-6">
-          <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+          <h3 className="text-lg font-bold text-neutral-900 dark:text-neutral-100 mb-4 flex items-center gap-2">
             <LightBulbIcon className="w-5 h-5 text-primary-500" />
             Optimization Opportunities
           </h3>
           <ul className="space-y-2">
             {optimizations.map((o, i) => (
-              <li key={i} className="flex items-start gap-2 text-sm text-gray-700">
+              <li key={i} className="flex items-start gap-2 text-sm text-neutral-700 dark:text-neutral-300">
                 <LightBulbIcon className="w-4 h-4 text-primary-500 mt-0.5 flex-shrink-0" />
                 {o}
               </li>
@@ -2257,13 +2256,13 @@ function PerformanceTab({ report }: { report: Report }) {
 
       {resourceConcerns.length > 0 && (
         <div className="card p-6">
-          <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+          <h3 className="text-lg font-bold text-neutral-900 dark:text-neutral-100 mb-4 flex items-center gap-2">
             <ExclamationTriangleIcon className="w-5 h-5 text-orange-500" />
             Resource Usage Concerns
           </h3>
           <ul className="space-y-2">
             {resourceConcerns.map((r, i) => (
-              <li key={i} className="flex items-start gap-2 text-sm text-orange-700 bg-orange-50 rounded-xl p-3 border border-orange-100">
+              <li key={i} className="flex items-start gap-2 text-sm text-orange-700 dark:text-orange-400 bg-orange-50 dark:bg-orange-900/20 rounded-xl p-3 border border-orange-100">
                 <ExclamationTriangleIcon className="w-4 h-4 mt-0.5 flex-shrink-0" />
                 {r}
               </li>
@@ -2274,15 +2273,15 @@ function PerformanceTab({ report }: { report: Report }) {
 
       {scalEntries.length > 0 && (
         <div className="card p-6">
-          <h3 className="text-lg font-bold text-gray-900 mb-4">Scalability Assessment</h3>
+          <h3 className="text-lg font-bold text-neutral-900 dark:text-neutral-100 mb-4">Scalability Assessment</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {scalEntries.map(([key, value]) => {
               const isGood = value === 'ready' || value === 'present' || value === 'stateless';
               const isMixed = value === 'partial' || value === 'mixed';
               return (
-                <div key={key} className={`rounded-xl p-4 border ${isGood ? 'border-emerald-200 bg-emerald-50' : isMixed ? 'border-amber-200 bg-amber-50' : 'border-red-200 bg-red-50'}`}>
-                  <div className="text-xs text-gray-500 mb-1 font-medium">{key.replace(/_/g, ' ')}</div>
-                  <div className={`text-sm font-bold capitalize ${isGood ? 'text-emerald-700' : isMixed ? 'text-amber-700' : 'text-gray-700'}`}>
+                <div key={key} className={`rounded-xl p-4 border ${isGood ? 'border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-900/20' : isMixed ? 'border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20' : 'border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20'}`}>
+                  <div className="text-xs text-neutral-500 dark:text-neutral-400 mb-1 font-medium">{key.replace(/_/g, ' ')}</div>
+                  <div className={`text-sm font-bold capitalize ${isGood ? 'text-emerald-700' : isMixed ? 'text-amber-700' : 'text-neutral-700 dark:text-neutral-300'}`}>
                     {value.replace(/_/g, ' ')}
                   </div>
                 </div>
@@ -2320,18 +2319,18 @@ function CloudTab({ report }: { report: Report }) {
           <ScoreRing value={score} label="Cloud Readiness" size={140} />
         </div>
         <div className="card p-6 md:col-span-2">
-          <h3 className="text-lg font-bold text-gray-900 mb-4">Cloud Migration Blockers</h3>
+          <h3 className="text-lg font-bold text-neutral-900 dark:text-neutral-100 mb-4">Cloud Migration Blockers</h3>
           {blockers.length > 0 ? (
             <ul className="space-y-3">
               {blockers.map((b, i) => (
-                <li key={i} className="flex items-start gap-2 text-sm text-red-700 bg-red-50 rounded-xl p-3 border border-red-100">
+                <li key={i} className="flex items-start gap-2 text-sm text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-900/20 rounded-xl p-3 border border-red-100">
                   <ExclamationTriangleIcon className="w-4 h-4 mt-0.5 flex-shrink-0" />
                   {b}
                 </li>
               ))}
             </ul>
           ) : (
-            <div className="flex items-center gap-2 text-emerald-700 bg-emerald-50 rounded-xl p-3 border border-emerald-100">
+            <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 rounded-xl p-3 border border-emerald-100 dark:border-emerald-800/50">
               <CheckCircleIcon className="w-4 h-4" />
               <span className="text-sm font-medium">No critical blockers found. Your app is cloud-compatible!</span>
             </div>
@@ -2341,15 +2340,15 @@ function CloudTab({ report }: { report: Report }) {
 
       {twelveFactorEntries.length > 0 && (
         <div className="card p-6">
-          <h3 className="text-lg font-bold text-gray-900 mb-4">12-Factor App Compliance</h3>
+          <h3 className="text-lg font-bold text-neutral-900 dark:text-neutral-100 mb-4">12-Factor App Compliance</h3>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
             {twelveFactorEntries.map(([factor, status]) => (
-              <div key={factor} className={`rounded-xl p-3 border text-center ${status === 'pass' ? 'border-emerald-200 bg-emerald-50' : status === 'partial' ? 'border-amber-200 bg-amber-50' : 'border-red-200 bg-red-50'}`}>
+              <div key={factor} className={`rounded-xl p-3 border text-center ${status === 'pass' ? 'border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-900/20' : status === 'partial' ? 'border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20' : 'border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20'}`}>
                 <div className="flex items-center justify-center gap-1 mb-1">
                   {status === 'pass' ? <CheckCircleIcon className="w-4 h-4 text-emerald-500" /> : <ExclamationTriangleIcon className={`w-4 h-4 ${status === 'partial' ? 'text-amber-500' : 'text-red-500'}`} />}
                   <span className={`text-xs font-bold uppercase ${status === 'pass' ? 'text-emerald-700' : status === 'partial' ? 'text-amber-700' : 'text-red-700'}`}>{status}</span>
                 </div>
-                <span className="text-xs text-gray-600 capitalize">{factor.replace(/_/g, ' ')}</span>
+                <span className="text-xs text-neutral-600 dark:text-neutral-400 capitalize">{factor.replace(/_/g, ' ')}</span>
               </div>
             ))}
           </div>
@@ -2358,23 +2357,23 @@ function CloudTab({ report }: { report: Report }) {
 
       {Object.keys(container).length > 0 && (
         <div className="card p-6">
-          <h3 className="text-lg font-bold text-gray-900 mb-4">Containerization Readiness</h3>
+          <h3 className="text-lg font-bold text-neutral-900 dark:text-neutral-100 mb-4">Containerization Readiness</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="bg-gray-50 rounded-xl p-4 border border-gray-100">
-              <div className="text-xs text-gray-500 mb-1 font-medium">Feasibility</div>
-              <div className="text-lg font-bold text-gray-900 capitalize">{String(container.feasibility ?? 'N/A').replace(/_/g, ' ')}</div>
+            <div className="bg-neutral-50 rounded-xl p-4 border border-neutral-100">
+              <div className="text-xs text-neutral-500 dark:text-neutral-400 mb-1 font-medium">Feasibility</div>
+              <div className="text-lg font-bold text-neutral-900 dark:text-neutral-100 capitalize">{String(container.feasibility ?? 'N/A').replace(/_/g, ' ')}</div>
             </div>
-            <div className="bg-gray-50 rounded-xl p-4 border border-gray-100">
-              <div className="text-xs text-gray-500 mb-1 font-medium">Dockerfile Present</div>
+            <div className="bg-neutral-50 rounded-xl p-4 border border-neutral-100">
+              <div className="text-xs text-neutral-500 dark:text-neutral-400 mb-1 font-medium">Dockerfile Present</div>
               <div className="text-lg font-bold">{container.dockerfile_exists ? <span className="text-emerald-600">✅ Yes</span> : <span className="text-red-600">❌ No</span>}</div>
             </div>
           </div>
           {Array.isArray(container.recommendations) && (container.recommendations as string[]).length > 0 && (
             <div className="mt-4">
-              <h4 className="text-sm font-bold text-gray-700 mb-2">Recommendations</h4>
+              <h4 className="text-sm font-bold text-neutral-700 dark:text-neutral-300 mb-2">Recommendations</h4>
               <ul className="space-y-1">
                 {(container.recommendations as string[]).map((r, i) => (
-                  <li key={i} className="flex items-start gap-2 text-sm text-gray-700">
+                  <li key={i} className="flex items-start gap-2 text-sm text-neutral-700 dark:text-neutral-300">
                     <LightBulbIcon className="w-4 h-4 text-primary-500 mt-0.5 flex-shrink-0" />
                     {r}
                   </li>
@@ -2387,16 +2386,16 @@ function CloudTab({ report }: { report: Report }) {
 
       {Object.keys(cicd).length > 0 && (
         <div className="card p-6">
-          <h3 className="text-lg font-bold text-gray-900 mb-4">CI/CD Assessment</h3>
+          <h3 className="text-lg font-bold text-neutral-900 dark:text-neutral-100 mb-4">CI/CD Assessment</h3>
           {cicd.current_setup != null && (
-            <p className="text-sm text-gray-700 mb-3"><strong>Current Setup:</strong> {String(cicd.current_setup)}</p>
+            <p className="text-sm text-neutral-700 dark:text-neutral-300 mb-3"><strong>Current Setup:</strong> {String(cicd.current_setup)}</p>
           )}
           {Array.isArray(cicd.gaps) && (cicd.gaps as string[]).length > 0 && (
             <div className="mb-3">
-              <h4 className="text-sm font-bold text-gray-700 mb-2">Gaps</h4>
+              <h4 className="text-sm font-bold text-neutral-700 dark:text-neutral-300 mb-2">Gaps</h4>
               <ul className="space-y-1">
                 {(cicd.gaps as string[]).map((g, i) => (
-                  <li key={i} className="flex items-start gap-2 text-sm text-red-700 bg-red-50 rounded-xl p-2.5 border border-red-100">
+                  <li key={i} className="flex items-start gap-2 text-sm text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-900/20 rounded-xl p-2.5 border border-red-100">
                     <ExclamationTriangleIcon className="w-4 h-4 mt-0.5 flex-shrink-0" />
                     {g}
                   </li>
@@ -2406,10 +2405,10 @@ function CloudTab({ report }: { report: Report }) {
           )}
           {Array.isArray(cicd.recommendations) && (cicd.recommendations as string[]).length > 0 && (
             <div>
-              <h4 className="text-sm font-bold text-gray-700 mb-2">Recommendations</h4>
+              <h4 className="text-sm font-bold text-neutral-700 dark:text-neutral-300 mb-2">Recommendations</h4>
               <ul className="space-y-1">
                 {(cicd.recommendations as string[]).map((r, i) => (
-                  <li key={i} className="flex items-start gap-2 text-sm text-gray-700">
+                  <li key={i} className="flex items-start gap-2 text-sm text-neutral-700 dark:text-neutral-300">
                     <LightBulbIcon className="w-4 h-4 text-primary-500 mt-0.5 flex-shrink-0" />
                     {r}
                   </li>
@@ -2422,15 +2421,15 @@ function CloudTab({ report }: { report: Report }) {
 
       {factors.length > 0 && (
         <div className="card p-6">
-          <h3 className="text-lg font-bold text-gray-900 mb-4">Assessment Factors</h3>
+          <h3 className="text-lg font-bold text-neutral-900 dark:text-neutral-100 mb-4">Assessment Factors</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {factors.map((f, i) => (
-              <div key={i} className={`rounded-xl p-4 border ${f.status === 'pass' ? 'border-emerald-200 bg-emerald-50' : f.status === 'warning' ? 'border-amber-200 bg-amber-50' : 'border-red-200 bg-red-50'}`}>
+              <div key={i} className={`rounded-xl p-4 border ${f.status === 'pass' ? 'border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-900/20' : f.status === 'warning' ? 'border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-900/20' : 'border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20'}`}>
                 <div className="flex items-center gap-2 mb-1">
                   {f.status === 'pass' ? <CheckCircleIcon className="w-4 h-4 text-emerald-500" /> : <ExclamationTriangleIcon className={`w-4 h-4 ${f.status === 'warning' ? 'text-amber-500' : 'text-red-500'}`} />}
-                  <span className="text-sm font-semibold text-gray-900">{f.name}</span>
+                  <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-100">{f.name}</span>
                 </div>
-                <p className="text-xs text-gray-600">{f.description}</p>
+                <p className="text-xs text-neutral-600 dark:text-neutral-400">{f.description}</p>
               </div>
             ))}
           </div>
@@ -2439,10 +2438,10 @@ function CloudTab({ report }: { report: Report }) {
 
       {recommendations.length > 0 && (
         <div className="card p-6">
-          <h3 className="text-lg font-bold text-gray-900 mb-4">Recommendations</h3>
+          <h3 className="text-lg font-bold text-neutral-900 dark:text-neutral-100 mb-4">Recommendations</h3>
           <ul className="space-y-2">
             {recommendations.map((r, i) => (
-              <li key={i} className="flex items-start gap-2 text-sm text-gray-700">
+              <li key={i} className="flex items-start gap-2 text-sm text-neutral-700 dark:text-neutral-300">
                 <LightBulbIcon className="w-4 h-4 text-primary-500 mt-0.5 flex-shrink-0" />
                 {r}
               </li>
@@ -2494,27 +2493,27 @@ function RecommendationsTab({ report }: { report: Report }) {
               <div className={`text-3xl font-bold ${textColors[p]}`}>
                 {grouped[p]?.length ?? 0}
               </div>
-              <div className="text-xs text-gray-500 capitalize font-semibold mt-1">{p} Priority</div>
+              <div className="text-xs text-neutral-500 dark:text-neutral-400 capitalize font-semibold mt-1">{p} Priority</div>
             </motion.div>
           );
         })}
       </div>
 
       <div className="card overflow-hidden">
-        <div className="divide-y divide-gray-50">
+        <div className="divide-y divide-neutral-50 dark:divide-neutral-800">
           {recs.map((r, i) => (
             <motion.div
               key={i}
               initial={{ opacity: 0, x: -10 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: i * 0.03 }}
-              className="p-5 hover:bg-gray-50/50 transition-colors"
+              className="p-5 hover:bg-neutral-50/50 dark:hover:bg-dark-hover/50 transition-colors"
             >
               <div className="flex items-center gap-3 mb-2">
                 <span className={`inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-bold ${priorityColor[r.priority]}`}>{r.priority.toUpperCase()}</span>
-                <span className="text-xs text-gray-400 bg-gray-100 px-2.5 py-1 rounded-lg font-medium">{r.category}</span>
+                <span className="text-xs text-neutral-400 dark:text-neutral-500 bg-neutral-100 px-2.5 py-1 rounded-lg font-medium">{r.category}</span>
               </div>
-              <p className="text-sm text-gray-700">{r.description}</p>
+              <p className="text-sm text-neutral-700 dark:text-neutral-300">{r.description}</p>
             </motion.div>
           ))}
         </div>
@@ -2541,7 +2540,7 @@ function EmptyState({ message, variant = 'default' }: { message: string; variant
   return (
     <div className="card p-12 flex flex-col items-center text-center">
       <div className="mb-4">{illustrations[variant]}</div>
-      <p className="text-gray-500 max-w-sm leading-relaxed">{message}</p>
+      <p className="text-neutral-500 dark:text-neutral-400 max-w-sm leading-relaxed">{message}</p>
     </div>
   );
 }

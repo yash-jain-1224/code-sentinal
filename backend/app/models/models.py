@@ -100,6 +100,7 @@ class Project(Base):
     code_quality_score = Column(Float, nullable=True)
     security_score = Column(Float, nullable=True)
     cloud_readiness_score = Column(Float, nullable=True)
+    performance_score = Column(Float, nullable=True)
 
     # Error tracking
     error_message = Column(Text, nullable=True)

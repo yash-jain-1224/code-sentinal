@@ -87,7 +87,7 @@ function impactColour(impact: string) {
     medium: 'bg-yellow-100 text-yellow-700 border-yellow-200',
     low: 'bg-green-100 text-green-700 border-green-200',
   };
-  return map[(impact || 'medium').toLowerCase()] ?? 'bg-gray-100 text-gray-600 border-gray-200';
+  return map[(impact || 'medium').toLowerCase()] ?? 'bg-neutral-100 text-neutral-600 dark:text-neutral-400 border-neutral-200';
 }
 
 function complexityColour(c: string) {
@@ -96,7 +96,7 @@ function complexityColour(c: string) {
     medium: 'bg-yellow-100 text-yellow-700',
     low: 'bg-green-100 text-green-700',
   };
-  return map[(c || 'medium').toLowerCase()] ?? 'bg-gray-100 text-gray-600';
+  return map[(c || 'medium').toLowerCase()] ?? 'bg-neutral-100 text-neutral-600 dark:text-neutral-400';
 }
 
 function priorityColour(p: string) {
@@ -106,7 +106,7 @@ function priorityColour(p: string) {
     medium: 'bg-yellow-100 text-yellow-700',
     low: 'bg-green-100 text-green-700',
   };
-  return map[(p || 'medium').toLowerCase()] ?? 'bg-gray-100 text-gray-600';
+  return map[(p || 'medium').toLowerCase()] ?? 'bg-neutral-100 text-neutral-600 dark:text-neutral-400';
 }
 
 function actionColour(a: string) {
@@ -116,7 +116,7 @@ function actionColour(a: string) {
     delete: 'bg-red-100 text-red-700',
     rename: 'bg-yellow-100 text-yellow-700',
   };
-  return map[(a || 'modify').toLowerCase()] ?? 'bg-gray-100 text-gray-600';
+  return map[(a || 'modify').toLowerCase()] ?? 'bg-neutral-100 text-neutral-600 dark:text-neutral-400';
 }
 
 // ─── Section Wrapper ────────────────────────────────────
@@ -141,22 +141,22 @@ function Section({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-60px' }}
       transition={{ duration: 0.35 }}
-      className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden"
+      className="card overflow-hidden"
     >
-      <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-gradient-to-r from-gray-50 to-white">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-primary-100 text-primary-700 flex items-center justify-center flex-shrink-0">
-            <Icon className="w-4 h-4" />
+      <div className="flex items-center justify-between px-5 py-3 border-b border-neutral-100 dark:border-dark-border bg-neutral-50/50 dark:bg-dark-secondary/50">
+        <div className="flex items-center gap-2.5">
+          <div className="w-7 h-7 rounded-lg bg-neutral-100 dark:bg-dark-tertiary text-neutral-700 dark:text-neutral-300 flex items-center justify-center flex-shrink-0">
+            <Icon className="w-3.5 h-3.5" />
           </div>
-          <h2 className="text-base font-bold text-gray-900">{title}</h2>
+          <h2 className="text-sm font-bold text-neutral-900 dark:text-neutral-100">{title}</h2>
           {badge && (
-            <span className="ml-1 px-2.5 py-0.5 rounded-full bg-primary-100 text-primary-700 text-xs font-semibold">
+            <span className="ml-1 px-2 py-0.5 rounded-full bg-neutral-100 dark:bg-dark-tertiary text-neutral-700 dark:text-neutral-300 text-xxs font-semibold">
               {badge}
             </span>
           )}
         </div>
       </div>
-      <div className="p-6">{children}</div>
+      <div className="p-5">{children}</div>
     </motion.section>
   );
 }
@@ -176,14 +176,14 @@ function Collapsible({
 }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <div className="border border-gray-100 rounded-xl overflow-hidden">
+    <div className="border border-neutral-100 dark:border-dark-border rounded-xl overflow-hidden">
       <button
         onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-center justify-between px-4 py-3 bg-gray-50 hover:bg-gray-100 transition-colors text-left"
+        className="w-full flex items-center justify-between px-3.5 py-2.5 bg-neutral-50 dark:bg-dark-secondary hover:bg-neutral-100 dark:hover:bg-dark-hover transition-colors text-left"
       >
-        <span className="font-medium text-sm text-gray-800">{title}</span>
+        <span className="font-medium text-xs text-neutral-800 dark:text-neutral-200">{title}</span>
         <ChevronDownIcon
-          className={`w-4 h-4 text-gray-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+          className={`w-4 h-4 text-neutral-400 dark:text-neutral-500 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
         />
       </button>
       <AnimatePresence>
@@ -214,17 +214,17 @@ function CodeBlock({ code, label }: { code: string; label?: string }) {
     });
   };
   return (
-    <div className="rounded-lg overflow-hidden border border-gray-700 my-2">
-      <div className="flex items-center justify-between bg-gray-800 px-3 py-1.5">
-        <span className="text-xs text-gray-400 font-mono">{label || 'code'}</span>
+    <div className="rounded-lg overflow-hidden border border-neutral-700 my-2">
+      <div className="flex items-center justify-between bg-neutral-800 px-3 py-1.5">
+        <span className="text-xs text-neutral-400 dark:text-neutral-500 font-mono">{label || 'code'}</span>
         <button
           onClick={copy}
-          className="text-xs text-gray-400 hover:text-white transition-colors"
+          className="text-xs text-neutral-400 dark:text-neutral-500 hover:text-white transition-colors"
         >
           {copied ? '✓ Copied' : 'Copy'}
         </button>
       </div>
-      <pre className="bg-gray-900 text-green-300 text-xs p-3 overflow-x-auto whitespace-pre-wrap leading-relaxed font-mono">
+      <pre className="bg-neutral-900 text-green-300 text-xs p-3 overflow-x-auto whitespace-pre-wrap leading-relaxed font-mono">
         {code}
       </pre>
     </div>
@@ -324,7 +324,7 @@ export default function ModernizationPlanPage() {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4">
         <ExclamationTriangleIcon className="w-12 h-12 text-red-400" />
-        <p className="text-gray-600 font-medium">{error || 'Plan not found'}</p>
+        <p className="text-neutral-600 dark:text-neutral-400 font-medium">{error || 'Plan not found'}</p>
         <button onClick={() => navigate(-1)} className="btn-secondary">
           Go Back
         </button>
@@ -341,8 +341,8 @@ export default function ModernizationPlanPage() {
   return (
     <div className="flex overflow-hidden gap-6 relative" style={{ height: 'calc(100vh - 4rem)' }}>
       {/* ── Sticky sidebar TOC ── */}
-      <aside className="hidden xl:flex xl:flex-col w-52 flex-shrink-0 overflow-y-auto py-2">
-        <p className="text-xs font-semibold text-gray-400 uppercase tracking-wider px-2 mb-3">
+      <aside className="hidden xl:flex xl:flex-col w-48 flex-shrink-0 overflow-y-auto py-2">
+        <p className="text-xxs font-semibold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider px-2 mb-2.5">
           Contents
         </p>
         {TOC_ITEMS.map(({ id, label, icon: Icon }) => (
@@ -355,10 +355,10 @@ export default function ModernizationPlanPage() {
                 ?.querySelector(`#${id}`)
                 ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }}
-            className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
+            className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xxs font-medium transition-colors ${
               activeSection === id
-                ? 'bg-primary-50 text-primary-700'
-                : 'text-gray-500 hover:text-gray-800 hover:bg-gray-50'
+                ? 'bg-neutral-100 dark:bg-dark-tertiary text-neutral-900 dark:text-neutral-100'
+                : 'text-neutral-400 dark:text-neutral-500 hover:text-neutral-700 dark:hover:text-neutral-300 hover:bg-neutral-50 dark:hover:bg-dark-hover'
             }`}
           >
             <Icon className="w-3.5 h-3.5 flex-shrink-0" />
@@ -372,21 +372,21 @@ export default function ModernizationPlanPage() {
         <div className="space-y-5 pb-16 pr-1">
         {/* Header */}
         <div className="flex items-start justify-between gap-4 flex-wrap">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <button
               onClick={() => navigate(`/modernize/${projectId}`)}
-              className="p-2 rounded-lg hover:bg-gray-100 transition-colors flex-shrink-0"
+              className="p-1.5 rounded-lg hover:bg-neutral-100 dark:hover:bg-dark-hover transition-colors flex-shrink-0"
             >
-              <ArrowLeftIcon className="w-5 h-5" />
+              <ArrowLeftIcon className="w-4 h-4" />
             </button>
             <div>
-              <h1 className="text-2xl font-bold text-gray-900 flex items-center gap-2 flex-wrap">
-                <RocketLaunchIcon className="w-6 h-6 text-primary-600" />
+              <h1 className="text-xl font-bold text-neutral-900 dark:text-neutral-100 flex items-center gap-2 flex-wrap">
+                <RocketLaunchIcon className="w-5 h-5 text-neutral-400 dark:text-neutral-500" />
                 Modernization Plan
               </h1>
-              <p className="text-sm text-gray-500 mt-0.5">
+              <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">
                 {transformLabel}
-                <span className="mx-1.5 text-gray-300">→</span>
+                <span className="mx-1.5 text-neutral-300 dark:text-neutral-600">→</span>
                 {cloudLabel}
               </p>
             </div>
@@ -396,24 +396,24 @@ export default function ModernizationPlanPage() {
               <button
                 onClick={() => handleDownload('docx')}
                 disabled={downloading !== null}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition-colors disabled:opacity-50"
+                className="btn-secondary inline-flex items-center gap-1.5 text-xs py-1.5 px-3 disabled:opacity-50"
               >
                 {downloading === 'docx' ? (
-                  <ArrowPathIcon className="w-4 h-4 animate-spin" />
+                  <ArrowPathIcon className="w-3.5 h-3.5 animate-spin" />
                 ) : (
-                  <ArrowDownTrayIcon className="w-4 h-4" />
+                  <ArrowDownTrayIcon className="w-3.5 h-3.5" />
                 )}
                 DOCX
               </button>
               <button
                 onClick={() => handleDownload('pdf')}
                 disabled={downloading !== null}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-semibold bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 transition-colors disabled:opacity-50"
+                className="btn-primary inline-flex items-center gap-1.5 text-xs py-1.5 px-3 disabled:opacity-50"
               >
                 {downloading === 'pdf' ? (
-                  <ArrowPathIcon className="w-4 h-4 animate-spin" />
+                  <ArrowPathIcon className="w-3.5 h-3.5 animate-spin" />
                 ) : (
-                  <ArrowDownTrayIcon className="w-4 h-4" />
+                  <ArrowDownTrayIcon className="w-3.5 h-3.5" />
                 )}
                 PDF
               </button>
@@ -422,15 +422,15 @@ export default function ModernizationPlanPage() {
         </div>
 
         {/* Stats bar */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
           {[
-            { label: 'Migration Steps', value: stepCount, colour: 'text-primary-700', bg: 'bg-primary-50 border-primary-100' },
-            { label: 'Files to Change', value: fileCount, colour: 'text-blue-700', bg: 'bg-blue-50 border-blue-100' },
-            { label: 'Identified Risks', value: riskCount, colour: 'text-red-600', bg: 'bg-red-50 border-red-100' },
+            { label: 'Migration Steps', value: stepCount, colour: 'text-neutral-900 dark:text-neutral-100', bg: 'bg-neutral-50 dark:bg-dark-tertiary border-neutral-100 dark:border-dark-border' },
+            { label: 'Files to Change', value: fileCount, colour: 'text-blue-700 dark:text-blue-400', bg: 'bg-blue-50 dark:bg-blue-900/20 border-blue-100 dark:border-blue-800/50' },
+            { label: 'Identified Risks', value: riskCount, colour: 'text-red-600 dark:text-red-400', bg: 'bg-red-50 dark:bg-red-900/20 border-red-100 dark:border-red-800/50' },
           ].map((s) => (
-            <div key={s.label} className={`rounded-xl border p-4 text-center ${s.bg}`}>
-              <div className={`text-2xl font-extrabold ${s.colour}`}>{s.value}</div>
-              <div className="text-xs text-gray-500 mt-0.5">{s.label}</div>
+            <div key={s.label} className={`rounded-xl border p-3 text-center ${s.bg}`}>
+              <div className={`text-xl font-extrabold ${s.colour}`}>{s.value}</div>
+              <div className="text-xxs text-neutral-500 dark:text-neutral-400 mt-0.5">{s.label}</div>
             </div>
           ))}
         </div>
@@ -527,32 +527,32 @@ function ScopeSection({ plan }: { plan: ModernizationPlan }) {
       {/* Strategy rationale */}
       {ov?.strategy_rationale && (
         <div className="rounded-xl bg-gradient-to-r from-primary-50 to-purple-50 border border-primary-100 p-4">
-          <p className="text-sm text-gray-700 leading-relaxed">{ov.strategy_rationale}</p>
+          <p className="text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed">{ov.strategy_rationale}</p>
         </div>
       )}
 
       {/* Metrics */}
       <div className="grid grid-cols-2 gap-3 text-sm">
-        <div className="bg-gray-50 border border-gray-100 rounded-xl p-3 text-center">
-          <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">Strategy</p>
-          <p className="font-bold text-gray-800">{transformLabel}</p>
+        <div className="bg-neutral-50 border border-neutral-100 rounded-xl p-3 text-center">
+          <p className="text-xs text-neutral-400 dark:text-neutral-500 uppercase tracking-wide mb-1">Strategy</p>
+          <p className="font-bold text-neutral-800 dark:text-neutral-200">{transformLabel}</p>
         </div>
-        <div className="bg-gray-50 border border-gray-100 rounded-xl p-3 text-center">
-          <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">Target Cloud</p>
-          <p className="font-bold text-gray-800">{cloudLabel}</p>
+        <div className="bg-neutral-50 border border-neutral-100 rounded-xl p-3 text-center">
+          <p className="text-xs text-neutral-400 dark:text-neutral-500 uppercase tracking-wide mb-1">Target Cloud</p>
+          <p className="font-bold text-neutral-800 dark:text-neutral-200">{cloudLabel}</p>
         </div>
       </div>
 
       {/* Key challenges */}
       {ov?.key_challenges && ov.key_challenges.length > 0 && (
         <div>
-          <h3 className="text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+          <h3 className="text-sm font-semibold text-neutral-700 dark:text-neutral-300 mb-2 flex items-center gap-2">
             <ExclamationTriangleIcon className="w-4 h-4 text-yellow-500" />
             Key Challenges
           </h3>
           <ul className="space-y-1.5">
             {ov.key_challenges.map((c, i) => (
-              <li key={i} className="flex items-start gap-2 text-sm text-gray-600">
+              <li key={i} className="flex items-start gap-2 text-sm text-neutral-600 dark:text-neutral-400">
                 <span className="mt-0.5 flex-shrink-0 w-5 h-5 rounded-full bg-yellow-100 text-yellow-700 flex items-center justify-center text-xs font-bold">{i + 1}</span>
                 {c}
               </li>
@@ -564,13 +564,13 @@ function ScopeSection({ plan }: { plan: ModernizationPlan }) {
       {/* Success criteria */}
       {ov?.success_criteria && ov.success_criteria.length > 0 && (
         <div>
-          <h3 className="text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+          <h3 className="text-sm font-semibold text-neutral-700 dark:text-neutral-300 mb-2 flex items-center gap-2">
             <CheckCircleIcon className="w-4 h-4 text-green-500" />
             Success Criteria
           </h3>
           <ul className="space-y-1.5">
             {ov.success_criteria.map((s, i) => (
-              <li key={i} className="flex items-start gap-2 text-sm text-gray-600">
+              <li key={i} className="flex items-start gap-2 text-sm text-neutral-600 dark:text-neutral-400">
                 <CheckCircleIcon className="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" />
                 {s}
               </li>
@@ -586,7 +586,7 @@ function ScopeSection({ plan }: { plan: ModernizationPlan }) {
 
 function MigrationStepsSection({ steps }: { steps: MigrationStep[] | null }) {
   if (!steps || steps.length === 0) {
-    return <p className="text-sm text-gray-400">No migration steps available.</p>;
+    return <p className="text-sm text-neutral-400 dark:text-neutral-500">No migration steps available.</p>;
   }
 
   return (
@@ -601,7 +601,7 @@ function MigrationStepsSection({ steps }: { steps: MigrationStep[] | null }) {
                 {step.step ?? idx + 1}
               </div>
               <div className="flex-1 min-w-0">
-                <span className="font-semibold text-gray-800">{step.title}</span>
+                <span className="font-semibold text-neutral-800 dark:text-neutral-200">{step.title}</span>
                 {step.phase && (
                   <span className="ml-2 px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 text-[10px] font-semibold">
                     {step.phase}
@@ -614,10 +614,10 @@ function MigrationStepsSection({ steps }: { steps: MigrationStep[] | null }) {
           }
         >
           <div className="space-y-4">
-            <p className="text-sm text-gray-600 leading-relaxed">{step.description}</p>
+            <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">{step.description}</p>
 
             {/* Meta row */}
-            <div className="flex flex-wrap gap-3 text-xs text-gray-500">
+            <div className="flex flex-wrap gap-3 text-xs text-neutral-500 dark:text-neutral-400">
               {step.owner && (
                 <span className="flex items-center gap-1">
                   <UserGroupIcon className="w-3.5 h-3.5" /> Owner: <strong>{step.owner}</strong>
@@ -628,10 +628,10 @@ function MigrationStepsSection({ steps }: { steps: MigrationStep[] | null }) {
             {/* Files involved */}
             {step.files_involved && step.files_involved.length > 0 && (
               <div>
-                <p className="text-xs font-semibold text-gray-500 mb-1.5">📁 Files Involved</p>
+                <p className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 mb-1.5">📁 Files Involved</p>
                 <div className="flex flex-wrap gap-1.5">
                   {step.files_involved.map((f, i) => (
-                    <code key={i} className="text-[10px] bg-gray-100 px-2 py-0.5 rounded font-mono text-gray-700">
+                    <code key={i} className="text-[10px] bg-neutral-100 px-2 py-0.5 rounded font-mono text-neutral-700 dark:text-neutral-300">
                       {f}
                     </code>
                   ))}
@@ -642,16 +642,16 @@ function MigrationStepsSection({ steps }: { steps: MigrationStep[] | null }) {
             {/* Sub-tasks */}
             {step.sub_tasks && step.sub_tasks.length > 0 && (
               <div>
-                <p className="text-xs font-semibold text-gray-500 mb-2">🔧 Sub-tasks</p>
-                <div className="space-y-2.5 border-l-2 border-gray-200 pl-3">
+                <p className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 mb-2">🔧 Sub-tasks</p>
+                <div className="space-y-2.5 border-l-2 border-neutral-200 pl-3">
                   {step.sub_tasks.map((st, i) => (
                     <div key={i}>
-                      <p className="text-sm font-medium text-gray-700">▸ {st.task}</p>
+                      <p className="text-sm font-medium text-neutral-700 dark:text-neutral-300">▸ {st.task}</p>
                       {st.command_or_code && (
                         <CodeBlock code={st.command_or_code} label="command / code" />
                       )}
                       {st.notes && (
-                        <p className="text-xs text-gray-400 italic mt-1">💡 {st.notes}</p>
+                        <p className="text-xs text-neutral-400 dark:text-neutral-500 italic mt-1">💡 {st.notes}</p>
                       )}
                     </div>
                   ))}
@@ -661,7 +661,7 @@ function MigrationStepsSection({ steps }: { steps: MigrationStep[] | null }) {
 
             {/* Acceptance criteria */}
             {step.acceptance_criteria && step.acceptance_criteria.length > 0 && (
-              <div className="bg-green-50 border border-green-100 rounded-lg p-3">
+              <div className="bg-green-50 dark:bg-green-900/20 border border-green-100 dark:border-green-800/50 rounded-lg p-3">
                 <p className="text-xs font-semibold text-green-700 mb-1.5">✅ Acceptance Criteria</p>
                 <ul className="space-y-1">
                   {step.acceptance_criteria.map((c, i) => (
@@ -676,7 +676,7 @@ function MigrationStepsSection({ steps }: { steps: MigrationStep[] | null }) {
 
             {/* Step risks */}
             {step.risks && step.risks.length > 0 && (
-              <div className="bg-red-50 border border-red-100 rounded-lg p-3">
+              <div className="bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-800/50 rounded-lg p-3">
                 <p className="text-xs font-semibold text-red-700 mb-1.5">⚠️ Step Risks</p>
                 <ul className="space-y-1">
                   {step.risks.map((r, i) => (
@@ -708,7 +708,7 @@ function FileLevelSection({ changes }: { changes: FileLevelChange[] }) {
             key={a}
             onClick={() => setFilter(a)}
             className={`px-3 py-1 rounded-full text-xs font-semibold transition-colors ${
-              filter === a ? 'bg-primary-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+              filter === a ? 'bg-primary-600 text-white' : 'bg-neutral-100 text-neutral-600 dark:text-neutral-400 hover:bg-neutral-200'
             }`}
           >
             {a.charAt(0).toUpperCase() + a.slice(1)}{' '}
@@ -725,27 +725,27 @@ function FileLevelSection({ changes }: { changes: FileLevelChange[] }) {
               <span className={`px-2 py-0.5 rounded text-[10px] font-bold flex-shrink-0 ${actionColour(fc.action)}`}>
                 {fc.action.toUpperCase()}
               </span>
-              <code className="text-xs font-mono text-gray-700 truncate">{fc.file}</code>
+              <code className="text-xs font-mono text-neutral-700 dark:text-neutral-300 truncate">{fc.file}</code>
             </div>
           }
         >
           <div className="space-y-3">
-            <p className="text-sm text-gray-600">{fc.reason}</p>
+            <p className="text-sm text-neutral-600 dark:text-neutral-400">{fc.reason}</p>
             {fc.specific_changes?.map((ch, ci) => (
-              <div key={ci} className="border border-gray-100 rounded-lg p-3 space-y-2">
+              <div key={ci} className="border border-neutral-100 rounded-lg p-3 space-y-2">
                 <div className="flex items-center gap-2">
                   <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${priorityColour(ch.priority)}`}>
                     {ch.priority.toUpperCase()}
                   </span>
-                  <span className="text-xs font-semibold text-gray-700">{ch.change_type}</span>
+                  <span className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">{ch.change_type}</span>
                 </div>
-                <p className="text-xs text-gray-600">{ch.description}</p>
+                <p className="text-xs text-neutral-600 dark:text-neutral-400">{ch.description}</p>
                 {(ch.before_hint || ch.after_hint) && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {ch.before_hint && (
                       <div>
                         <p className="text-[10px] font-bold text-red-500 mb-1">BEFORE</p>
-                        <pre className="bg-red-50 border border-red-100 text-red-800 text-xs p-2 rounded overflow-x-auto font-mono whitespace-pre-wrap">
+                        <pre className="bg-red-50 dark:bg-red-900/20 border border-red-100 dark:border-red-800/50 text-red-800 dark:text-red-400 text-xs p-2 rounded overflow-x-auto font-mono whitespace-pre-wrap">
                           {ch.before_hint}
                         </pre>
                       </div>
@@ -753,7 +753,7 @@ function FileLevelSection({ changes }: { changes: FileLevelChange[] }) {
                     {ch.after_hint && (
                       <div>
                         <p className="text-[10px] font-bold text-green-500 mb-1">AFTER</p>
-                        <pre className="bg-green-50 border border-green-100 text-green-800 text-xs p-2 rounded overflow-x-auto font-mono whitespace-pre-wrap">
+                        <pre className="bg-green-50 dark:bg-green-900/20 border border-green-100 dark:border-green-800/50 text-green-800 dark:text-green-400 text-xs p-2 rounded overflow-x-auto font-mono whitespace-pre-wrap">
                           {ch.after_hint}
                         </pre>
                       </div>
@@ -785,14 +785,14 @@ function ServicesSection({
       {/* Service Mapping */}
       {services && services.length > 0 && (
         <div>
-          <h3 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
-            <ArrowsRightLeftIcon className="w-4 h-4 text-gray-400" />
+          <h3 className="text-sm font-semibold text-neutral-700 dark:text-neutral-300 mb-3 flex items-center gap-2">
+            <ArrowsRightLeftIcon className="w-4 h-4 text-neutral-400 dark:text-neutral-500" />
             Service Mapping
           </h3>
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
-                <tr className="border-b border-gray-100 text-gray-400 uppercase tracking-wide">
+                <tr className="border-b border-neutral-100 text-neutral-400 dark:text-neutral-500 uppercase tracking-wide">
                   <th className="text-left py-2 pr-3">Current</th>
                   <th className="text-left py-2 pr-3">Target</th>
                   <th className="text-left py-2 pr-3">Cloud Service</th>
@@ -801,16 +801,16 @@ function ServicesSection({
                   <th className="text-left py-2">Rationale</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-50">
+              <tbody className="divide-y divide-neutral-50 dark:divide-neutral-800">
                 {services.map((svc, idx) => (
-                  <tr key={idx} className="hover:bg-gray-50">
+                  <tr key={idx} className="hover:bg-neutral-50 dark:hover:bg-dark-hover">
                     <td className="py-2.5 pr-3">
-                      <code className="bg-red-50 text-red-700 px-1.5 py-0.5 rounded">{svc.current}</code>
+                      <code className="bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 px-1.5 py-0.5 rounded">{svc.current}</code>
                     </td>
                     <td className="py-2.5 pr-3">
-                      <code className="bg-green-50 text-green-700 px-1.5 py-0.5 rounded">{svc.target}</code>
+                      <code className="bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400 px-1.5 py-0.5 rounded">{svc.target}</code>
                     </td>
-                    <td className="py-2.5 pr-3 font-semibold text-primary-700">{svc.cloud_service}</td>
+                    <td className="py-2.5 pr-3 font-semibold text-primary-700 dark:text-primary-300">{svc.cloud_service}</td>
                     <td className="py-2.5 pr-3">
                       {svc.migration_complexity && (
                         <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${complexityColour(svc.migration_complexity)}`}>
@@ -827,10 +827,10 @@ function ServicesSection({
                         '—'
                       )}
                     </td>
-                    <td className="py-2.5 text-gray-500">
+                    <td className="py-2.5 text-neutral-500 dark:text-neutral-400">
                       <div>{svc.rationale}</div>
                       {svc.config_changes && svc.config_changes.length > 0 && (
-                        <ul className="mt-1 space-y-0.5 text-gray-400">
+                        <ul className="mt-1 space-y-0.5 text-neutral-400 dark:text-neutral-500">
                           {svc.config_changes.map((cc, ci) => (
                             <li key={ci}>• {cc}</li>
                           ))}
@@ -848,28 +848,28 @@ function ServicesSection({
       {/* IaC */}
       {iac && (
         <div>
-          <h3 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
-            <BuildingOfficeIcon className="w-4 h-4 text-gray-400" />
+          <h3 className="text-sm font-semibold text-neutral-700 dark:text-neutral-300 mb-3 flex items-center gap-2">
+            <BuildingOfficeIcon className="w-4 h-4 text-neutral-400 dark:text-neutral-500" />
             Infrastructure as Code
           </h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
-            <div className="bg-cyan-50 border border-cyan-100 rounded-xl p-3">
+            <div className="bg-cyan-50 dark:bg-cyan-900/20 border border-cyan-100 dark:border-cyan-800/50 rounded-xl p-3">
               <p className="text-xs text-cyan-500 font-semibold mb-0.5">Recommended Tool</p>
               <p className="text-base font-bold text-cyan-800">{iac.tool}</p>
             </div>
             {iac.repository_structure && (
-              <div className="bg-gray-50 border border-gray-100 rounded-xl p-3">
-                <p className="text-xs text-gray-400 font-semibold mb-0.5">Repo Structure</p>
-                <p className="text-xs text-gray-700">{iac.repository_structure}</p>
+              <div className="bg-neutral-50 border border-neutral-100 rounded-xl p-3">
+                <p className="text-xs text-neutral-400 dark:text-neutral-500 font-semibold mb-0.5">Repo Structure</p>
+                <p className="text-xs text-neutral-700 dark:text-neutral-300">{iac.repository_structure}</p>
               </div>
             )}
           </div>
           {iac.key_resources && iac.key_resources.length > 0 && (
             <div className="mb-3">
-              <p className="text-xs font-semibold text-gray-500 mb-1.5">Key Resources to Provision</p>
+              <p className="text-xs font-semibold text-neutral-500 dark:text-neutral-400 mb-1.5">Key Resources to Provision</p>
               <ul className="flex flex-wrap gap-1.5">
                 {iac.key_resources.map((r, i) => (
-                  <li key={i} className="bg-gray-100 text-gray-700 text-xs px-2 py-0.5 rounded">
+                  <li key={i} className="bg-neutral-100 text-neutral-700 dark:text-neutral-300 text-xs px-2 py-0.5 rounded">
                     {r}
                   </li>
                 ))}
@@ -885,8 +885,8 @@ function ServicesSection({
       {/* CI/CD */}
       {cicd && (
         <div>
-          <h3 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
-            <BoltIcon className="w-4 h-4 text-gray-400" />
+          <h3 className="text-sm font-semibold text-neutral-700 dark:text-neutral-300 mb-3 flex items-center gap-2">
+            <BoltIcon className="w-4 h-4 text-neutral-400 dark:text-neutral-500" />
             CI/CD Pipeline
           </h3>
           <div className="bg-primary-50 border border-primary-100 rounded-xl p-3 mb-3 text-sm">
@@ -897,12 +897,12 @@ function ServicesSection({
             <div className="space-y-2.5">
               {cicd.pipeline_stages.map((stage, idx) => (
                 <div key={idx} className="border-l-4 border-primary-300 pl-3 bg-white rounded-r-lg py-2 pr-3">
-                  <p className="text-sm font-semibold text-gray-800">{stage.stage}</p>
-                  <p className="text-xs text-gray-500 mt-0.5">{stage.description}</p>
+                  <p className="text-sm font-semibold text-neutral-800 dark:text-neutral-200">{stage.stage}</p>
+                  <p className="text-xs text-neutral-500 dark:text-neutral-400 mt-0.5">{stage.description}</p>
                   {stage.tools && stage.tools.length > 0 && (
                     <div className="flex gap-1 flex-wrap mt-1.5">
                       {stage.tools.map((t, ti) => (
-                        <code key={ti} className="text-[10px] bg-gray-100 px-1.5 py-0.5 rounded text-gray-600">
+                        <code key={ti} className="text-[10px] bg-neutral-100 px-1.5 py-0.5 rounded text-neutral-600 dark:text-neutral-400">
                           {t}
                         </code>
                       ))}
@@ -940,13 +940,13 @@ function AssumptionsSection({ plan }: { plan: ModernizationPlan }) {
     <div className="space-y-5">
       {prereqs.length > 0 && (
         <div>
-          <h3 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+          <h3 className="text-sm font-semibold text-neutral-700 dark:text-neutral-300 mb-3 flex items-center gap-2">
             <CheckCircleIcon className="w-4 h-4 text-green-500" />
             Prerequisites
           </h3>
           <ul className="space-y-2">
             {prereqs.map((p, i) => (
-              <li key={i} className="flex items-start gap-2 text-sm text-gray-600 bg-green-50 border border-green-100 rounded-lg p-3">
+              <li key={i} className="flex items-start gap-2 text-sm text-neutral-600 dark:text-neutral-400 bg-green-50 dark:bg-green-900/20 border border-green-100 dark:border-green-800/50 rounded-lg p-3">
                 <span className="w-5 h-5 rounded-full bg-green-500 text-white text-[10px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
                   {i + 1}
                 </span>
@@ -958,13 +958,13 @@ function AssumptionsSection({ plan }: { plan: ModernizationPlan }) {
       )}
 
       <div>
-        <h3 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
+        <h3 className="text-sm font-semibold text-neutral-700 dark:text-neutral-300 mb-3 flex items-center gap-2">
           <DocumentTextIcon className="w-4 h-4 text-blue-400" />
           Assumptions
         </h3>
         <ul className="space-y-1.5">
           {assumptions.map((a, i) => (
-            <li key={i} className="flex items-start gap-2 text-sm text-gray-600">
+            <li key={i} className="flex items-start gap-2 text-sm text-neutral-600 dark:text-neutral-400">
               <span className="text-blue-400 mt-0.5">•</span>
               {a}
             </li>
@@ -982,7 +982,7 @@ function RisksSection({ risks }: { risks: RiskMitigation[] | null }) {
     return (
       <div className="text-center py-6">
         <CheckCircleIcon className="w-10 h-10 text-green-400 mx-auto mb-2" />
-        <p className="text-sm text-gray-500">No major risks identified.</p>
+        <p className="text-sm text-neutral-500 dark:text-neutral-400">No major risks identified.</p>
       </div>
     );
   }
@@ -999,12 +999,12 @@ function RisksSection({ risks }: { risks: RiskMitigation[] | null }) {
           title={
             <div className="flex items-center gap-3 flex-wrap">
               <span className="text-base">{catIcons[risk.category ?? 'Technical'] ?? '⚠️'}</span>
-              <span className="font-semibold text-gray-800 flex-1">{risk.risk}</span>
+              <span className="font-semibold text-neutral-800 dark:text-neutral-200 flex-1">{risk.risk}</span>
               <div className="flex gap-1.5 flex-shrink-0">
                 <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold border ${impactColour(risk.impact)}`}>
                   IMPACT: {risk.impact?.toUpperCase()}
                 </span>
-                <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-gray-100 text-gray-500">
+                <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-neutral-100 text-neutral-500 dark:text-neutral-400">
                   PROB: {risk.probability?.toUpperCase()}
                 </span>
                 {risk.category && (
@@ -1018,21 +1018,21 @@ function RisksSection({ risks }: { risks: RiskMitigation[] | null }) {
         >
           <div className="space-y-2.5">
             {risk.description && (
-              <p className="text-sm text-gray-600">{risk.description}</p>
+              <p className="text-sm text-neutral-600 dark:text-neutral-400">{risk.description}</p>
             )}
-            <div className="bg-green-50 border border-green-100 rounded-lg p-3">
+            <div className="bg-green-50 dark:bg-green-900/20 border border-green-100 dark:border-green-800/50 rounded-lg p-3">
               <p className="text-xs font-semibold text-green-700 mb-1">✅ Mitigation</p>
               <p className="text-sm text-green-800">{risk.mitigation}</p>
             </div>
             {risk.contingency && (
-              <div className="bg-yellow-50 border border-yellow-100 rounded-lg p-3">
+              <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-100 dark:border-yellow-800/50 rounded-lg p-3">
                 <p className="text-xs font-semibold text-yellow-700 mb-1">🔄 Contingency</p>
                 <p className="text-sm text-yellow-800">{risk.contingency}</p>
               </div>
             )}
             {risk.owner && (
-              <p className="text-xs text-gray-400">
-                👤 Owner: <strong className="text-gray-600">{risk.owner}</strong>
+              <p className="text-xs text-neutral-400 dark:text-neutral-500">
+                👤 Owner: <strong className="text-neutral-600 dark:text-neutral-400">{risk.owner}</strong>
               </p>
             )}
           </div>
@@ -1104,7 +1104,7 @@ function SecuritySection({ plan }: { plan: ModernizationPlan }) {
   return (
     <div className="space-y-4">
       {securityModel && (
-        <div className="bg-indigo-50 border border-indigo-100 rounded-xl p-4">
+        <div className="bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-100 dark:border-indigo-800/50 rounded-xl p-4">
           <h3 className="text-sm font-semibold text-indigo-700 mb-1.5">Security Architecture Model</h3>
           <p className="text-sm text-indigo-800">{securityModel}</p>
         </div>
@@ -1114,14 +1114,14 @@ function SecuritySection({ plan }: { plan: ModernizationPlan }) {
           key={gi}
           defaultOpen={gi === 0}
           title={
-            <span className="font-semibold text-gray-800">
+            <span className="font-semibold text-neutral-800 dark:text-neutral-200">
               🔒 {group.category}
             </span>
           }
         >
           <ul className="space-y-1.5">
             {group.items.map((item, ii) => (
-              <li key={ii} className="flex items-start gap-2 text-sm text-gray-600">
+              <li key={ii} className="flex items-start gap-2 text-sm text-neutral-600 dark:text-neutral-400">
                 <ShieldExclamationIcon className="w-4 h-4 text-indigo-400 flex-shrink-0 mt-0.5" />
                 {item}
               </li>
@@ -1137,7 +1137,7 @@ function SecuritySection({ plan }: { plan: ModernizationPlan }) {
 
 function TestingSection({ testing }: { testing: ModernizationPlan['testing_strategy'] }) {
   if (!testing) {
-    return <p className="text-sm text-gray-400">No testing strategy defined.</p>;
+    return <p className="text-sm text-neutral-400 dark:text-neutral-500">No testing strategy defined.</p>;
   }
 
   const groups = [
@@ -1167,7 +1167,7 @@ function TestingSection({ testing }: { testing: ModernizationPlan['testing_strat
       })}
 
       {testing.rollback_plan && (
-        <div className="bg-red-50 border border-red-200 rounded-xl p-4">
+        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/50 rounded-xl p-4">
           <h3 className="text-sm font-semibold text-red-700 mb-2 flex items-center gap-1.5">
             <ArrowPathIcon className="w-4 h-4" /> Rollback Plan
           </h3>
@@ -1182,15 +1182,15 @@ function TestingSection({ testing }: { testing: ModernizationPlan['testing_strat
 
 function TeamSection({ team }: { team: ModernizationPlan['team_and_skills'] }) {
   if (!team) {
-    return <p className="text-sm text-gray-400">No team information available.</p>;
+    return <p className="text-sm text-neutral-400 dark:text-neutral-500">No team information available.</p>;
   }
 
   return (
     <div className="space-y-4">
       {team.required_skills && team.required_skills.length > 0 && (
         <div>
-          <h3 className="text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
-            <CpuChipIcon className="w-4 h-4 text-gray-400" />
+          <h3 className="text-sm font-semibold text-neutral-700 dark:text-neutral-300 mb-2 flex items-center gap-2">
+            <CpuChipIcon className="w-4 h-4 text-neutral-400 dark:text-neutral-500" />
             Required Skills
           </h3>
           <div className="flex flex-wrap gap-2">
@@ -1205,13 +1205,13 @@ function TeamSection({ team }: { team: ModernizationPlan['team_and_skills'] }) {
 
       {team.training_recommendations && team.training_recommendations.length > 0 && (
         <div>
-          <h3 className="text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
-            <MapIcon className="w-4 h-4 text-gray-400" />
+          <h3 className="text-sm font-semibold text-neutral-700 dark:text-neutral-300 mb-2 flex items-center gap-2">
+            <MapIcon className="w-4 h-4 text-neutral-400 dark:text-neutral-500" />
             Training Recommendations
           </h3>
           <ul className="space-y-1.5">
             {team.training_recommendations.map((t, i) => (
-              <li key={i} className="text-sm text-gray-600 flex items-start gap-2">
+              <li key={i} className="text-sm text-neutral-600 dark:text-neutral-400 flex items-start gap-2">
                 <span className="text-blue-400">📚</span>
                 {t}
               </li>
@@ -1221,7 +1221,7 @@ function TeamSection({ team }: { team: ModernizationPlan['team_and_skills'] }) {
       )}
 
       {team.external_support && (
-        <div className="bg-blue-50 border border-blue-100 rounded-xl p-4">
+        <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-100 dark:border-blue-800/50 rounded-xl p-4">
           <h3 className="text-sm font-semibold text-blue-700 mb-1.5">🤝 External Support</h3>
           <p className="text-sm text-blue-800">{team.external_support}</p>
         </div>

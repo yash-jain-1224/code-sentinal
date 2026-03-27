@@ -7,7 +7,8 @@
  *   3. Network & Security      — VPC/VNet, firewalls, IAM, encryption, risk callouts
  *
  * Features:
- *   - Official cloud-provider SVG icons (Azure / AWS / GCP / Generic)
+ *   - REAL official cloud-provider SVG icons (Azure / AWS / GCP) via cloudIcons registry
+ *   - Graceful fallback to inline SVG for generic/unmatched nodes
  *   - Source/Target Handles on every node for proper edge routing
  *   - Directional arrows via MarkerEnd on every edge
  *   - Animated data-flow edges
@@ -19,6 +20,7 @@
  *   - Smooth view-switching (AnimatePresence + key remount)
  */
 import { useCallback, useMemo, useState, useEffect, useRef } from 'react';
+import { CLOUD_ICONS } from './cloudIcons';
 import {
   ReactFlow,
   Background,
@@ -386,6 +388,149 @@ function SvgIcon({ name, size = 28 }: { name: IconKey; size?: number }) {
 }
 
 // ─────────────────────────────────────────────────────────
+// Real Cloud Icon resolver — returns a real icon URL if available,
+// otherwise falls back to inline SVG
+// ─────────────────────────────────────────────────────────
+
+type CloudContext = 'aws' | 'azure' | 'gcp' | 'generic';
+
+/**
+ * Maps (nodeType, cloud) → a real icon URL from the CLOUD_ICONS registry.
+ * Returns null if no real icon is available (falls back to inline SVG).
+ */
+function resolveRealIcon(nodeType: string, cloud: CloudContext): string | null {
+  // AWS mappings
+  if (cloud === 'aws') {
+    const m: Record<string, string> = {
+      kubernetes:   CLOUD_ICONS.aws.eks,
+      serverless:   CLOUD_ICONS.aws.lambda,
+      aws_lambda:   CLOUD_ICONS.aws.lambda,
+      aws_ec2:      CLOUD_ICONS.aws.ec2,
+      vm:           CLOUD_ICONS.aws.ec2,
+      backend:      CLOUD_ICONS.aws.ec2,
+      container:    CLOUD_ICONS.aws.ecs,
+      aws_s3:       CLOUD_ICONS.aws.s3,
+      storage:      CLOUD_ICONS.aws.s3,
+      aws_rds:      CLOUD_ICONS.aws.rds,
+      database:     CLOUD_ICONS.aws.rds,
+      cache:        CLOUD_ICONS.aws.elasticache,
+      queue:        CLOUD_ICONS.aws.sqs,
+      event:        CLOUD_ICONS.aws.eventbridge,
+      aws_elb:      CLOUD_ICONS.aws.elb,
+      lb:           CLOUD_ICONS.aws.elb,
+      cdn:          CLOUD_ICONS.aws.cloudfront,
+      gateway:      CLOUD_ICONS.aws.apiGateway,
+      api:          CLOUD_ICONS.aws.apiGateway,
+      dns:          CLOUD_ICONS.aws.route53,
+      vpc:          CLOUD_ICONS.aws.vpc,
+      subnet:       CLOUD_ICONS.aws.vpc,
+      waf:          CLOUD_ICONS.aws.waf,
+      firewall:     CLOUD_ICONS.aws.waf,
+      auth:         CLOUD_ICONS.aws.cognito,
+      secret:       CLOUD_ICONS.aws.secretsManager,
+      encryption:   CLOUD_ICONS.aws.secretsManager,
+      monitor:      CLOUD_ICONS.aws.sagemaker,   // CloudWatch not available, use generic monitoring
+      ci_cd:        CLOUD_ICONS.aws.ecs,
+    };
+    return m[nodeType] ?? null;
+  }
+
+  // Azure mappings
+  if (cloud === 'azure') {
+    const m: Record<string, string> = {
+      kubernetes:   CLOUD_ICONS.azure.aks,
+      azure_aks:    CLOUD_ICONS.azure.aks,
+      serverless:   CLOUD_ICONS.azure.functions,
+      azure_func:   CLOUD_ICONS.azure.functions,
+      vm:           CLOUD_ICONS.azure.vm,
+      backend:      CLOUD_ICONS.azure.appService,
+      frontend:     CLOUD_ICONS.azure.appService,
+      azure_app:    CLOUD_ICONS.azure.appService,
+      container:    CLOUD_ICONS.azure.containerInstances,
+      database:     CLOUD_ICONS.azure.sqlDb,
+      cache:        CLOUD_ICONS.azure.redis,
+      storage:      CLOUD_ICONS.azure.storageAccount,
+      queue:        CLOUD_ICONS.azure.sqlDb,           // Service Bus not in registry, use SQL as fallback
+      azure_bus:    CLOUD_ICONS.azure.cosmosDb,
+      lb:           CLOUD_ICONS.azure.loadBalancer,
+      aws_elb:      CLOUD_ICONS.azure.loadBalancer,
+      gateway:      CLOUD_ICONS.azure.appGateway,
+      api:          CLOUD_ICONS.azure.appGateway,
+      cdn:          CLOUD_ICONS.azure.frontDoor,
+      waf:          CLOUD_ICONS.azure.frontDoor,
+      firewall:     CLOUD_ICONS.azure.firewall,
+      vpc:          CLOUD_ICONS.azure.vnet,
+      vpn:          CLOUD_ICONS.azure.vnet,
+      subnet:       CLOUD_ICONS.azure.vnet,
+      auth:         CLOUD_ICONS.azure.mlStudio,        // Entra icon from identity folder
+      azure_ad:     CLOUD_ICONS.azure.mlStudio,
+      secret:       CLOUD_ICONS.azure.keyVault,
+      encryption:   CLOUD_ICONS.azure.keyVault,
+      monitor:      CLOUD_ICONS.azure.defenderCloud,
+      microservice: CLOUD_ICONS.azure.containerInstances,
+    };
+    return m[nodeType] ?? null;
+  }
+
+  // GCP mappings
+  if (cloud === 'gcp') {
+    const m: Record<string, string> = {
+      kubernetes:   CLOUD_ICONS.gcp.gke,
+      gcp_gke:      CLOUD_ICONS.gcp.gke,
+      serverless:   CLOUD_ICONS.gcp.cloudRun,
+      gcp_run:      CLOUD_ICONS.gcp.cloudRun,
+      vm:           CLOUD_ICONS.gcp.computeEngine,
+      backend:      CLOUD_ICONS.gcp.computeEngine,
+      container:    CLOUD_ICONS.gcp.cloudRun,
+      database:     CLOUD_ICONS.gcp.cloudSql,
+      gcp_sql:      CLOUD_ICONS.gcp.cloudSql,
+      cache:        CLOUD_ICONS.gcp.cloudSql,
+      storage:      CLOUD_ICONS.gcp.cloudStorage,
+      queue:        CLOUD_ICONS.gcp.bigquery,
+      monitor:      CLOUD_ICONS.gcp.vertexAi,
+      microservice: CLOUD_ICONS.gcp.cloudRun,
+    };
+    return m[nodeType] ?? null;
+  }
+
+  return null;
+}
+
+/**
+ * CloudIcon — renders a real cloud provider icon if available,
+ * otherwise falls back to the inline SVG icon.
+ */
+function CloudIcon({
+  nodeType,
+  iconKey,
+  cloud,
+  size = 30,
+}: {
+  nodeType: string;
+  iconKey:  IconKey;
+  cloud:    CloudContext;
+  size?:    number;
+}) {
+  const realSrc = resolveRealIcon(nodeType, cloud);
+
+  if (realSrc) {
+    return (
+      <img
+        src={realSrc}
+        width={size}
+        height={size}
+        alt={nodeType}
+        style={{ objectFit: 'contain', display: 'block' }}
+        draggable={false}
+      />
+    );
+  }
+
+  // Fallback: inline SVG
+  return <SvgIcon name={iconKey} size={size} />;
+}
+
+// ─────────────────────────────────────────────────────────
 // Node colour palette (border · background · text · glow · category)
 // ─────────────────────────────────────────────────────────
 
@@ -446,6 +591,7 @@ export interface ArchNodeData {
   label:    string;
   iconKey:  IconKey;
   nodeType: string;
+  cloud?:   'aws' | 'azure' | 'gcp' | 'generic';
   detail?:  string;
   badge?:   string;
   risk?:    'critical' | 'high' | 'medium' | 'low' | 'none';
@@ -506,7 +652,7 @@ function ArchNode({ data, selected }: { data: ArchNodeData; selected: boolean })
 
       {/* Icon */}
       <div className="flex justify-center mb-1.5">
-        <SvgIcon name={data.iconKey} size={30} />
+        <CloudIcon nodeType={data.nodeType} iconKey={data.iconKey} cloud={(data.cloud ?? 'generic') as CloudContext} size={30} />
       </div>
 
       {/* Label */}
@@ -521,7 +667,7 @@ function ArchNode({ data, selected }: { data: ArchNodeData; selected: boolean })
       {/* Detail */}
       {data.detail && (
         <div
-          className="text-[9px] text-gray-400 mt-0.5 leading-tight truncate"
+          className="text-[9px] text-neutral-400 dark:text-neutral-500 mt-0.5 leading-tight truncate"
           title={data.detail}
         >
           {data.detail}
@@ -691,6 +837,7 @@ function mkNode(
   nodeType: string,
   position: { x: number; y: number },
   opts: Partial<ArchNodeData> = {},
+  cloud: CloudContext = 'generic',
 ): Node {
   const ik = ((opts.iconKey ?? nodeType) as IconKey);
   return {
@@ -698,9 +845,21 @@ function mkNode(
     data: {
       label, nodeType,
       iconKey: SVG_ICONS[ik] ? ik : (nodeType as IconKey),
+      cloud,
       ...opts,
     } as ArchNodeData,
   };
+}
+
+/** Returns a mkNode bound to a specific cloud context */
+function mkNodeFactory(cloud: CloudContext) {
+  return (
+    id: string,
+    label: string,
+    nodeType: string,
+    position: { x: number; y: number },
+    opts: Partial<ArchNodeData> = {},
+  ) => mkNode(id, label, nodeType, position, opts, cloud);
 }
 
 function mkEdge(
@@ -746,6 +905,7 @@ function buildInfraGraph(report: Report) {
   const d = detect(report);
   const N: Node[] = [];
   const E: Edge[] = [];
+  const n = mkNodeFactory(d.cloud as CloudContext);
 
   // If nothing meaningful was detected, return empty graph
   if (!hasAnythingDetected(d)) return { nodes: N, edges: E };
@@ -753,7 +913,7 @@ function buildInfraGraph(report: Report) {
   // Tier 0 — Internet (only show when there are network-facing components)
   const hasNetworkFacing = d.hasFrontend || d.hasBackend || d.hasLB || d.hasWAF || d.hasCDN || d.hasKubernetes || d.isServerless;
   if (hasNetworkFacing) {
-    N.push(mkNode('internet', 'Internet', 'internet', cell(2, 0)));
+    N.push(n('internet', 'Internet', 'internet', cell(2, 0)));
   }
 
   // Tier 1 — Edge: WAF + CDN
@@ -761,12 +921,12 @@ function buildInfraGraph(report: Report) {
     const label = d.cloud === 'azure' ? 'Front Door / WAF'
                 : d.cloud === 'aws'   ? 'CloudFront + WAF'
                 : 'WAF / DDoS Shield';
-    N.push(mkNode('waf', label, 'waf', cell(2, 1), { detail: 'DDoS · Bot · L7 filtering' }));
+    N.push(n('waf', label, 'waf', cell(2, 1), { detail: 'DDoS · Bot · L7 filtering' }));
     E.push(mkEdge('e-inet-waf', 'internet', 'waf', { color: '#ef4444', label: 'filtered', animated: true }));
   }
   if (d.hasCDN) {
     const label = d.cloud === 'azure' ? 'Azure CDN' : d.cloud === 'aws' ? 'CloudFront' : d.cloud === 'gcp' ? 'Cloud CDN' : 'CDN';
-    N.push(mkNode('cdn', label, 'cdn', cell(0, 1), { detail: 'Static assets · Edge cache' }));
+    N.push(n('cdn', label, 'cdn', cell(0, 1), { detail: 'Static assets · Edge cache' }));
     E.push(mkEdge('e-inet-cdn', 'internet', 'cdn', { color: '#06b6d4', label: 'static' }));
   }
 
@@ -775,7 +935,7 @@ function buildInfraGraph(report: Report) {
   // Tier 2 — Load Balancer
   if (d.hasLB && topSrc) {
     const label = d.cloud === 'azure' ? 'Azure App Gateway' : d.cloud === 'aws' ? 'ALB / NLB' : d.cloud === 'gcp' ? 'Cloud LB' : 'Load Balancer';
-    N.push(mkNode('lb', label, 'lb', cell(2, 2), { detail: 'SSL termination · Health checks' }));
+    N.push(n('lb', label, 'lb', cell(2, 2), { detail: 'SSL termination · Health checks' }));
     E.push(mkEdge('e-top-lb', topSrc, 'lb', { color: '#22c55e', label: 'HTTPS' }));
     if (d.hasCDN) E.push(mkEdge('e-cdn-lb', 'cdn', 'lb', { color: '#06b6d4', dashed: true }));
   }
@@ -787,26 +947,26 @@ function buildInfraGraph(report: Report) {
   if (d.hasKubernetes) {
     const label = d.cloud === 'azure' ? 'AKS Cluster' : d.cloud === 'aws' ? 'EKS Cluster' : d.cloud === 'gcp' ? 'GKE Cluster' : 'Kubernetes';
     const ik = d.cloud === 'azure' ? 'azure_aks' : d.cloud === 'gcp' ? 'gcp_gke' : 'kubernetes';
-    N.push(mkNode('k8s', label, 'kubernetes', cell(2, 3), { iconKey: ik as IconKey, detail: 'Container orchestration' }));
+    N.push(n('k8s', label, 'kubernetes', cell(2, 3), { iconKey: ik as IconKey, detail: 'Container orchestration' }));
     E.push(mkEdge('e-src-k8s', computeSrc, 'k8s', { animated: true, color: '#326ce5', label: 'route' }));
     mainCompute = 'k8s';
   } else if (d.isServerless) {
     const label = d.cloud === 'azure' ? 'Azure Functions' : d.cloud === 'aws' ? 'AWS Lambda' : d.cloud === 'gcp' ? 'Cloud Run' : 'Functions';
     const ik    = d.cloud === 'azure' ? 'azure_func' : d.cloud === 'aws' ? 'aws_lambda' : d.cloud === 'gcp' ? 'gcp_run' : 'serverless';
-    N.push(mkNode('fn', label, 'serverless', cell(2, 3), { iconKey: ik as IconKey, detail: 'Event-driven compute' }));
+    N.push(n('fn', label, 'serverless', cell(2, 3), { iconKey: ik as IconKey, detail: 'Event-driven compute' }));
     E.push(mkEdge('e-src-fn', computeSrc, 'fn', { animated: true, color: '#f59e0b', label: 'invoke' }));
     mainCompute = 'fn';
   } else {
     if (d.hasFrontend) {
       const label = d.cloud === 'azure' ? 'Static Web App' : d.cloud === 'aws' ? 'S3 + CF' : d.cloud === 'gcp' ? 'Firebase Hosting' : 'Frontend Hosting';
       const ik    = d.cloud === 'azure' ? 'azure_app' : 'frontend';
-      N.push(mkNode('fe_host', label, 'frontend', cell(1, 3), { iconKey: ik as IconKey, detail: 'SPA / SSR' }));
+      N.push(n('fe_host', label, 'frontend', cell(1, 3), { iconKey: ik as IconKey, detail: 'SPA / SSR' }));
       E.push(mkEdge('e-src-fe', d.hasCDN ? 'cdn' : computeSrc, 'fe_host', { color: '#3b82f6', label: 'serve' }));
     }
     if (d.hasBackend) {
       const label = d.cloud === 'azure' ? 'App Service' : d.cloud === 'aws' ? 'EC2 / EB' : d.cloud === 'gcp' ? 'Compute Engine' : 'App Server';
       const ik    = d.cloud === 'azure' ? 'azure_app' : d.cloud === 'aws' ? 'aws_ec2' : 'vm';
-      N.push(mkNode('be_host', label, 'backend', cell(2, 3), { iconKey: ik as IconKey, detail: d.hasDocker ? 'Containerised' : 'VM / PaaS' }));
+      N.push(n('be_host', label, 'backend', cell(2, 3), { iconKey: ik as IconKey, detail: d.hasDocker ? 'Containerised' : 'VM / PaaS' }));
       E.push(mkEdge('e-src-be', computeSrc, 'be_host', { animated: true, color: '#8b5cf6', label: 'forward' }));
     }
     mainCompute = d.hasBackend ? 'be_host' : d.hasFrontend ? 'fe_host' : '';
@@ -815,41 +975,41 @@ function buildInfraGraph(report: Report) {
   // Tier 4 — Data layer
   if (d.hasDB && mainCompute) {
     const ik = d.cloud === 'aws' ? 'aws_rds' : d.cloud === 'gcp' ? 'gcp_sql' : 'database';
-    N.push(mkNode('db', d.dbEngine, 'database', cell(1, 4), { iconKey: ik as IconKey, detail: 'Encrypted · Backups' }));
+    N.push(n('db', d.dbEngine, 'database', cell(1, 4), { iconKey: ik as IconKey, detail: 'Encrypted · Backups' }));
     E.push(mkEdge('e-comp-db', mainCompute, 'db', { color: '#10b981', label: 'SQL / ORM' }));
   }
   if (d.hasCache && mainCompute) {
     const label = d.cloud === 'azure' ? 'Azure Cache (Redis)' : d.cloud === 'aws' ? 'ElastiCache' : 'Redis Cache';
-    N.push(mkNode('cache', label, 'cache', cell(2, 4), { detail: 'Sub-ms reads · Session' }));
+    N.push(n('cache', label, 'cache', cell(2, 4), { detail: 'Sub-ms reads · Session' }));
     E.push(mkEdge('e-comp-cache', mainCompute, 'cache', { color: '#fb923c', label: 'cache' }));
   }
   if (d.hasQueue && mainCompute) {
     const ik = d.cloud === 'azure' ? 'azure_bus' : 'queue';
-    N.push(mkNode('queue', d.queueEngine, 'queue', cell(3, 4), { iconKey: ik as IconKey, detail: 'Async messaging' }));
+    N.push(n('queue', d.queueEngine, 'queue', cell(3, 4), { iconKey: ik as IconKey, detail: 'Async messaging' }));
     E.push(mkEdge('e-comp-queue', mainCompute, 'queue', { animated: true, color: '#eab308', label: 'publish' }));
   }
   if (d.hasStorage && mainCompute) {
     const label = d.cloud === 'azure' ? 'Blob Storage' : d.cloud === 'aws' ? 'S3 Bucket' : d.cloud === 'gcp' ? 'Cloud Storage' : 'Object Storage';
     const ik    = d.cloud === 'aws' ? 'aws_s3' : 'storage';
-    N.push(mkNode('storage', label, 'storage', cell(0, 4), { iconKey: ik as IconKey, detail: 'Files · Backups · Assets' }));
+    N.push(n('storage', label, 'storage', cell(0, 4), { iconKey: ik as IconKey, detail: 'Files · Backups · Assets' }));
     E.push(mkEdge('e-comp-storage', mainCompute, 'storage', { color: '#0ea5e9', label: 'blob', dashed: true }));
   }
 
   // Supporting services
   if (d.hasCICD && mainCompute) {
     const label = d.allStr.includes('github') ? 'GitHub Actions' : d.allStr.includes('devops') ? 'Azure DevOps' : d.allStr.includes('jenkins') ? 'Jenkins' : 'CI/CD Pipeline';
-    N.push(mkNode('cicd', label, 'ci_cd', cell(0, 5), { detail: 'Build · Test · Deploy' }));
+    N.push(n('cicd', label, 'ci_cd', cell(0, 5), { detail: 'Build · Test · Deploy' }));
     E.push(mkEdge('e-cicd', 'cicd', mainCompute, { color: '#4ade80', label: 'deploy', dashed: true }));
   }
   if (d.hasMonitor && mainCompute) {
     const label = d.cloud === 'azure' ? 'Azure Monitor' : d.cloud === 'aws' ? 'CloudWatch' : d.cloud === 'gcp' ? 'Cloud Monitoring' : d.allStr.includes('datadog') ? 'Datadog' : d.allStr.includes('prometheus') ? 'Prometheus' : 'Monitoring';
-    N.push(mkNode('monitor', label, 'monitor', cell(4, 3), { detail: 'Logs · Metrics · Traces' }));
+    N.push(n('monitor', label, 'monitor', cell(4, 3), { detail: 'Logs · Metrics · Traces' }));
     E.push(mkEdge('e-mon', mainCompute, 'monitor', { color: '#60a5fa', label: 'telemetry', dashed: true, sourceHandle: 'right', targetHandle: 'left' }));
   }
   if (d.hasAuth && mainCompute) {
     const label = d.allStr.includes('entra') || d.allStr.includes('azure ad') ? 'Azure AD / Entra' : d.allStr.includes('auth0') ? 'Auth0' : d.allStr.includes('keycloak') ? 'Keycloak' : 'Identity Provider';
     const ik    = d.cloud === 'azure' ? 'azure_ad' : 'auth';
-    N.push(mkNode('auth', label, 'auth', cell(4, 4), { iconKey: ik as IconKey, detail: 'OAuth2 · JWT · SSO' }));
+    N.push(n('auth', label, 'auth', cell(4, 4), { iconKey: ik as IconKey, detail: 'OAuth2 · JWT · SSO' }));
     E.push(mkEdge('e-auth', mainCompute, 'auth', { color: '#f43f5e', label: 'verify token', dashed: true, sourceHandle: 'right', targetHandle: 'left' }));
   }
 
@@ -864,22 +1024,23 @@ function buildAppGraph(report: Report) {
   const d = detect(report);
   const N: Node[] = [];
   const E: Edge[] = [];
+  const n = mkNodeFactory(d.cloud as CloudContext);
 
   // If nothing meaningful was detected, return empty graph
   if (!hasAnythingDetected(d)) return { nodes: N, edges: E };
 
   // Client + Frontend
-  N.push(mkNode('user', 'User / Browser', 'user', cell(3, 0)));
+  N.push(n('user', 'User / Browser', 'user', cell(3, 0)));
 
   if (d.hasFrontend) {
     const label = d.feFramework.charAt(0).toUpperCase() + d.feFramework.slice(1) + ' App';
-    N.push(mkNode('fe', label, 'frontend', cell(3, 1), { detail: 'SPA / PWA · TypeScript' }));
+    N.push(n('fe', label, 'frontend', cell(3, 1), { detail: 'SPA / PWA · TypeScript' }));
     E.push(mkEdge('e-user-fe', 'user', 'fe', { animated: true, color: '#3b82f6', label: 'HTTPS' }));
   }
 
   // API Gateway — only show when there's actually a backend or microservices
   if (d.hasBackend || d.hasMicro || d.isServerless) {
-    N.push(mkNode('gw', 'API Gateway', 'gateway', cell(3, 2), { detail: 'Auth · Rate limit · Routing' }));
+    N.push(n('gw', 'API Gateway', 'gateway', cell(3, 2), { detail: 'Auth · Rate limit · Routing' }));
     E.push(mkEdge('e-fe-gw', d.hasFrontend ? 'fe' : 'user', 'gw', { animated: true, color: '#a855f7', label: 'REST / GraphQL' }));
   }
 
@@ -897,7 +1058,7 @@ function buildAppGraph(report: Report) {
       d.allStr.includes('openid')  ? 'OIDC'      : null,
       d.allStr.includes('saml')    ? 'SAML 2.0'  : null,
     ].filter(Boolean).join(' · ');
-    N.push(mkNode('auth', label, 'auth', cell(6, 2), { iconKey: ik as IconKey, detail: mechs || 'OAuth2 · JWT' }));
+    N.push(n('auth', label, 'auth', cell(6, 2), { iconKey: ik as IconKey, detail: mechs || 'OAuth2 · JWT' }));
     const hasGw = d.hasBackend || d.hasMicro || d.isServerless;
     if (hasGw) E.push(mkEdge('e-gw-auth', 'gw', 'auth', { color: '#f43f5e', label: 'validate', dashed: true }));
     if (d.hasFrontend) E.push(mkEdge('e-fe-auth', 'fe', 'auth', { color: '#fda4af', label: 'login', sourceHandle: 'right', targetHandle: 'left' }));
@@ -914,51 +1075,51 @@ function buildAppGraph(report: Report) {
       { id: 'svc_notify', label: 'Notification Svc',   detail: 'Email · Push · SMS' },
     ];
     svcs.forEach((s, i) => {
-      N.push(mkNode(s.id, s.label, 'microservice', cell(i * 1.5, svcRow), { detail: s.detail }));
+      N.push(n(s.id, s.label, 'microservice', cell(i * 1.5, svcRow), { detail: s.detail }));
       E.push(mkEdge(`e-gw-${s.id}`, 'gw', s.id, { color: '#c084fc', label: 'HTTP/gRPC', animated: i < 2 }));
     });
     E.push(mkEdge('e-sa-sc', 'svc_auth',   'svc_core',   { color: '#e9d5ff', label: 'RPC',   dashed: true }));
     E.push(mkEdge('e-sc-sw', 'svc_core',   'svc_worker', { color: '#e9d5ff', label: 'event', animated: true, dashed: true }));
 
     const dr = svcRow + 1;
-    if (d.hasDB)    { N.push(mkNode('db',    d.dbEngine,    'database', cell(0, dr))); E.push(mkEdge('e-svc-db',    'svc_core',   'db',    { color: '#10b981', label: 'query' })); }
-    if (d.hasCache) { N.push(mkNode('cache', 'Cache Layer', 'cache',    cell(1.5, dr), { detail: 'Redis · Hot data' })); E.push(mkEdge('e-svc-cache', 'svc_core', 'cache', { color: '#fb923c', label: 'cache' })); }
-    if (d.hasQueue) { N.push(mkNode('queue', d.queueEngine, 'queue',    cell(3, dr))); E.push(mkEdge('e-sw-queue',  'svc_worker', 'queue', { animated: true, color: '#eab308', label: 'consume' })); }
-    if (d.hasCICD)  { N.push(mkNode('cicd',  'CI/CD',       'ci_cd',    cell(0, dr + 1))); E.push(mkEdge('e-cicd', 'cicd', 'svc_core', { color: '#4ade80', label: 'deploy', dashed: true })); }
+    if (d.hasDB)    { N.push(n('db',    d.dbEngine,    'database', cell(0, dr))); E.push(mkEdge('e-svc-db',    'svc_core',   'db',    { color: '#10b981', label: 'query' })); }
+    if (d.hasCache) { N.push(n('cache', 'Cache Layer', 'cache',    cell(1.5, dr), { detail: 'Redis · Hot data' })); E.push(mkEdge('e-svc-cache', 'svc_core', 'cache', { color: '#fb923c', label: 'cache' })); }
+    if (d.hasQueue) { N.push(n('queue', d.queueEngine, 'queue',    cell(3, dr))); E.push(mkEdge('e-sw-queue',  'svc_worker', 'queue', { animated: true, color: '#eab308', label: 'consume' })); }
+    if (d.hasCICD)  { N.push(n('cicd',  'CI/CD',       'ci_cd',    cell(0, dr + 1))); E.push(mkEdge('e-cicd', 'cicd', 'svc_core', { color: '#4ade80', label: 'deploy', dashed: true })); }
 
   } else if (d.isServerless) {
     const ik1 = d.cloud === 'azure' ? 'azure_func' : d.cloud === 'aws' ? 'aws_lambda' : 'serverless';
-    N.push(mkNode('fn_api', 'API Handlers',    d.cloud === 'azure' ? 'azure_func' : 'serverless', cell(2, svcRow), { iconKey: ik1 as IconKey, detail: 'HTTP-triggered' }));
-    N.push(mkNode('fn_bg',  'Background Jobs', d.cloud === 'azure' ? 'azure_func' : 'serverless', cell(4, svcRow), { iconKey: ik1 as IconKey, detail: 'Timer / Queue triggered' }));
+    N.push(n('fn_api', 'API Handlers',    d.cloud === 'azure' ? 'azure_func' : 'serverless', cell(2, svcRow), { iconKey: ik1 as IconKey, detail: 'HTTP-triggered' }));
+    N.push(n('fn_bg',  'Background Jobs', d.cloud === 'azure' ? 'azure_func' : 'serverless', cell(4, svcRow), { iconKey: ik1 as IconKey, detail: 'Timer / Queue triggered' }));
     E.push(mkEdge('e-gw-fn1', 'gw', 'fn_api', { animated: true, color: '#f59e0b', label: 'invoke' }));
     E.push(mkEdge('e-gw-fn2', 'gw', 'fn_bg',  { color: '#f59e0b', label: 'async', dashed: true }));
     const dr = svcRow + 1;
-    if (d.hasDB)    { N.push(mkNode('db',    d.dbEngine,    'database', cell(2, dr))); E.push(mkEdge('e-fn-db',    'fn_api', 'db',    { color: '#10b981', label: 'query' })); }
-    if (d.hasCache) { N.push(mkNode('cache', 'Cache',       'cache',    cell(3, dr))); E.push(mkEdge('e-fn-cache', 'fn_api', 'cache', { color: '#fb923c' })); }
-    if (d.hasQueue) { N.push(mkNode('queue', d.queueEngine, 'queue',    cell(4, dr))); E.push(mkEdge('e-fn-queue', 'fn_bg',  'queue', { animated: true, color: '#eab308', label: 'consume' })); }
+    if (d.hasDB)    { N.push(n('db',    d.dbEngine,    'database', cell(2, dr))); E.push(mkEdge('e-fn-db',    'fn_api', 'db',    { color: '#10b981', label: 'query' })); }
+    if (d.hasCache) { N.push(n('cache', 'Cache',       'cache',    cell(3, dr))); E.push(mkEdge('e-fn-cache', 'fn_api', 'cache', { color: '#fb923c' })); }
+    if (d.hasQueue) { N.push(n('queue', d.queueEngine, 'queue',    cell(4, dr))); E.push(mkEdge('e-fn-queue', 'fn_bg',  'queue', { animated: true, color: '#eab308', label: 'consume' })); }
 
   } else if (d.hasBackend) {
     // Layered monolith
     const beLabel = d.beFramework.charAt(0).toUpperCase() + d.beFramework.slice(1) + ' API';
-    N.push(mkNode('be', beLabel, 'backend', cell(3, svcRow), { detail: 'REST · Business logic' }));
+    N.push(n('be', beLabel, 'backend', cell(3, svcRow), { detail: 'REST · Business logic' }));
     E.push(mkEdge('e-gw-be', 'gw', 'be', { animated: true, color: '#8b5cf6', label: 'REST' }));
 
-    N.push(mkNode('svc_layer',  'Service Layer',   'backend', cell(2, svcRow + 1), { detail: 'Validation · Logic' }));
-    N.push(mkNode('repo_layer', 'Repository / ORM','backend', cell(4, svcRow + 1), { detail: 'Data access · Queries' }));
+    N.push(n('svc_layer',  'Service Layer',   'backend', cell(2, svcRow + 1), { detail: 'Validation · Logic' }));
+    N.push(n('repo_layer', 'Repository / ORM','backend', cell(4, svcRow + 1), { detail: 'Data access · Queries' }));
     E.push(mkEdge('e-be-svc',  'be', 'svc_layer',  { color: '#c4b5fd' }));
     E.push(mkEdge('e-be-repo', 'be', 'repo_layer', { color: '#c4b5fd' }));
 
     const dr = svcRow + 2;
-    if (d.hasDB)    { N.push(mkNode('db',    d.dbEngine,    'database', cell(3, dr))); E.push(mkEdge('e-repo-db',   'repo_layer', 'db',    { color: '#10b981', label: 'SQL / ORM' })); }
-    if (d.hasCache) { N.push(mkNode('cache', 'Redis Cache', 'cache',    cell(1, dr), { detail: 'TTL cache' })); E.push(mkEdge('e-svc-cache', 'svc_layer', 'cache', { color: '#fb923c', label: 'cache-aside' })); }
-    if (d.hasQueue) { N.push(mkNode('queue', d.queueEngine, 'queue',    cell(5, dr), { detail: 'Async tasks' })); E.push(mkEdge('e-be-queue',  'be', 'queue', { animated: true, color: '#eab308', label: 'enqueue' })); }
-    if (d.hasCICD)  { N.push(mkNode('cicd',  'CI/CD',       'ci_cd',    cell(0, dr))); E.push(mkEdge('e-cicd-be', 'cicd', 'be', { color: '#4ade80', label: 'deploy', dashed: true })); }
+    if (d.hasDB)    { N.push(n('db',    d.dbEngine,    'database', cell(3, dr))); E.push(mkEdge('e-repo-db',   'repo_layer', 'db',    { color: '#10b981', label: 'SQL / ORM' })); }
+    if (d.hasCache) { N.push(n('cache', 'Redis Cache', 'cache',    cell(1, dr), { detail: 'TTL cache' })); E.push(mkEdge('e-svc-cache', 'svc_layer', 'cache', { color: '#fb923c', label: 'cache-aside' })); }
+    if (d.hasQueue) { N.push(n('queue', d.queueEngine, 'queue',    cell(5, dr), { detail: 'Async tasks' })); E.push(mkEdge('e-be-queue',  'be', 'queue', { animated: true, color: '#eab308', label: 'enqueue' })); }
+    if (d.hasCICD)  { N.push(n('cicd',  'CI/CD',       'ci_cd',    cell(0, dr))); E.push(mkEdge('e-cicd-be', 'cicd', 'be', { color: '#4ade80', label: 'deploy', dashed: true })); }
   }
 
   if (d.hasMonitor) {
     const monSrc = d.hasMicro ? 'svc_core' : d.isServerless ? 'fn_api' : d.hasBackend ? 'be' : null;
     if (monSrc) {
-      N.push(mkNode('monitor', 'Observability', 'monitor', cell(6, svcRow), { detail: 'APM · Logs · Traces' }));
+      N.push(n('monitor', 'Observability', 'monitor', cell(6, svcRow), { detail: 'APM · Logs · Traces' }));
       E.push(mkEdge('e-mon', monSrc, 'monitor', { color: '#60a5fa', label: 'metrics', dashed: true, sourceHandle: 'right', targetHandle: 'left' }));
     }
   }
@@ -975,6 +1136,7 @@ function buildSecurityGraph(report: Report) {
   const { secRisks } = d;
   const N: Node[] = [];
   const E: Edge[] = [];
+  const n = mkNodeFactory(d.cloud as CloudContext);
 
   // If nothing meaningful was detected, return empty graph
   if (!hasAnythingDetected(d)) return { nodes: N, edges: E };
@@ -984,12 +1146,12 @@ function buildSecurityGraph(report: Report) {
 
   // Public zone — only show when there are network-facing components
   if (hasNetworkFacing || d.hasWAF || d.hasCDN || d.hasAuth || d.hasVPN) {
-    N.push(mkNode('internet', 'Internet / Public', 'internet', cell(2, 0)));
+    N.push(n('internet', 'Internet / Public', 'internet', cell(2, 0)));
   }
 
   // Edge
   if (d.hasWAF) {
-    N.push(mkNode('waf', 'WAF / DDoS Protection', 'waf', cell(2, 1), {
+    N.push(n('waf', 'WAF / DDoS Protection', 'waf', cell(2, 1), {
       detail: d.cloud === 'azure' ? 'Front Door + WAF Policy' : d.cloud === 'aws' ? 'AWS Shield + WAF' : 'L7 Firewall',
       risk: secRisks.hasCritical ? 'high' : 'none',
       tags: ['edge', 'security'],
@@ -997,15 +1159,15 @@ function buildSecurityGraph(report: Report) {
     E.push(mkEdge('e-inet-waf', 'internet', 'waf', { color: '#ef4444', label: 'L7 filtered', animated: true }));
   }
   if (d.hasCDN) {
-    N.push(mkNode('cdn', 'CDN Edge', 'cdn', cell(1, 1), { detail: 'HTTPS · TLS 1.3 · HSTS' }));
+    N.push(n('cdn', 'CDN Edge', 'cdn', cell(1, 1), { detail: 'HTTPS · TLS 1.3 · HSTS' }));
     E.push(mkEdge('e-inet-cdn', 'internet', 'cdn', { color: '#06b6d4', label: 'HTTPS' }));
   }
 
   // VPC/VNet perimeter
   if (d.hasVPN) {
     const vpcLabel = d.cloud === 'azure' ? 'VNet + Subnets' : d.cloud === 'aws' ? 'VPC + Subnets' : 'Private Network';
-    N.push(mkNode('vpc', vpcLabel, 'vpc', cell(0, 2), { detail: 'Isolated private network' }));
-    N.push(mkNode('vpn_gw', d.cloud === 'azure' ? 'VPN / ExpressRoute' : d.cloud === 'aws' ? 'Direct Connect / VPN' : 'VPN Gateway', 'vpn', cell(1, 2), { detail: 'Encrypted tunnel' }));
+    N.push(n('vpc', vpcLabel, 'vpc', cell(0, 2), { detail: 'Isolated private network' }));
+    N.push(n('vpn_gw', d.cloud === 'azure' ? 'VPN / ExpressRoute' : d.cloud === 'aws' ? 'Direct Connect / VPN' : 'VPN Gateway', 'vpn', cell(1, 2), { detail: 'Encrypted tunnel' }));
     E.push(mkEdge('e-vpc-gw', 'vpc', 'vpn_gw', { color: '#8b5cf6' }));
     E.push(mkEdge('e-edge-vpc', d.hasWAF ? 'waf' : 'internet', 'vpc', { color: '#6b7280', label: 'private', dashed: true }));
   }
@@ -1024,7 +1186,7 @@ function buildSecurityGraph(report: Report) {
       d.allStr.includes('msal')   ? 'MSAL'      : null,
     ].filter(Boolean).join(' · ');
     const ik = d.cloud === 'azure' ? 'azure_ad' : 'auth';
-    N.push(mkNode('idp', label, 'auth', cell(5, 1), { iconKey: ik as IconKey, detail: mechs || 'OAuth2 · JWT', tags: ['identity','security'] }));
+    N.push(n('idp', label, 'auth', cell(5, 1), { iconKey: ik as IconKey, detail: mechs || 'OAuth2 · JWT', tags: ['identity','security'] }));
     E.push(mkEdge('e-inet-idp', 'internet', 'idp', { animated: true, color: '#f43f5e', label: 'login flow' }));
   }
 
@@ -1036,13 +1198,13 @@ function buildSecurityGraph(report: Report) {
                     : d.isServerless   ? 'Serverless Compute'
                     : d.isContainerized ? 'Docker / Container Apps'
                     : 'Application Servers';
-    N.push(mkNode('app_zone', 'Application Zone', 'container', cell(3, 2), { detail: appDetail }));
+    N.push(n('app_zone', 'Application Zone', 'container', cell(3, 2), { detail: appDetail }));
     E.push(mkEdge('e-src-app', appSrc, 'app_zone', { animated: true, color: '#6366f1', label: 'TLS 1.3 · mTLS' }));
     if (d.hasAuth) E.push(mkEdge('e-idp-app', 'idp', 'app_zone', { color: '#fda4af', label: 'token', targetHandle: 'right' }));
 
     // NSG / Firewall — only when VPN/WAF or explicit network infra detected
     if (d.hasVPN || d.hasWAF || d.hasLB) {
-      N.push(mkNode('nsg', 'Network Firewall / NSG', 'firewall', cell(0, 3), {
+      N.push(n('nsg', 'Network Firewall / NSG', 'firewall', cell(0, 3), {
         detail: d.cloud === 'azure' ? 'NSG + Azure Firewall' : d.cloud === 'aws' ? 'Security Groups + NACL' : 'Firewall Rules',
         tags: ['network','security'],
       }));
@@ -1053,7 +1215,7 @@ function buildSecurityGraph(report: Report) {
 
   // Database
   if (d.hasDB && hasAppZone) {
-    N.push(mkNode('db', d.dbEngine, 'database', cell(2, 3), {
+    N.push(n('db', d.dbEngine, 'database', cell(2, 3), {
       detail: 'AES-256 at rest · Backups',
       risk: secRisks.hasCritical ? 'high' : 'none',
       tags: ['data','security'],
@@ -1067,7 +1229,7 @@ function buildSecurityGraph(report: Report) {
                      : d.cloud === 'aws'   ? 'AWS Secrets Manager'
                      : d.cloud === 'gcp'   ? 'Secret Manager'
                      : 'Secrets Manager';
-    N.push(mkNode('vault', vaultLabel, 'secret', cell(4, 3), {
+    N.push(n('vault', vaultLabel, 'secret', cell(4, 3), {
       detail: secRisks.hasHardcodedSecrets
         ? `⚠️ ${secRisks.secretCount} secret(s) possibly in code`
         : 'Keys · Certs · Conn strings',
@@ -1080,13 +1242,13 @@ function buildSecurityGraph(report: Report) {
 
   // Encryption layer — only when TLS/encryption is actually relevant (has network infra)
   if (hasAppZone && (d.hasAuth || d.hasDB || d.hasVPN || d.hasWAF || d.hasCDN)) {
-    N.push(mkNode('enc', 'TLS / Encryption', 'encryption', cell(3, 4), { detail: 'TLS 1.3 · AES-256 · PKI' }));
+    N.push(n('enc', 'TLS / Encryption', 'encryption', cell(3, 4), { detail: 'TLS 1.3 · AES-256 · PKI' }));
     E.push(mkEdge('e-app-enc', 'app_zone', 'enc', { color: '#7c3aed', label: 'enforce', dashed: true }));
   }
 
   // Vulnerability callout
   if (secRisks.count > 0 && hasAppZone) {
-    N.push(mkNode('vuln', `${secRisks.count} Vulnerabilities`, 'firewall', cell(5, 3), {
+    N.push(n('vuln', `${secRisks.count} Vulnerabilities`, 'firewall', cell(5, 3), {
       detail: secRisks.hasCritical ? '🚨 Critical — immediate action' : secRisks.hasHigh ? '⚠️ High-severity issues' : 'Moderate — review required',
       risk:  secRisks.hasCritical ? 'critical' : secRisks.hasHigh ? 'high' : 'medium',
       badge: secRisks.hasCritical ? '🔴 CRITICAL' : secRisks.hasHigh ? '🟠 HIGH' : '⚠️ MEDIUM',
@@ -1098,7 +1260,7 @@ function buildSecurityGraph(report: Report) {
   // SIEM
   if (d.hasMonitor && hasAppZone) {
     const hasVault = d.hasAuth || secRisks.hasHardcodedSecrets;
-    N.push(mkNode('siem', 'SIEM / Security Monitoring', 'monitor', cell(5, 4), { detail: 'Audit logs · Alerts · Anomaly detection', tags: ['ops','security'] }));
+    N.push(n('siem', 'SIEM / Security Monitoring', 'monitor', cell(5, 4), { detail: 'Audit logs · Alerts · Anomaly detection', tags: ['ops','security'] }));
     E.push(mkEdge('e-app-siem',  'app_zone', 'siem',  { color: '#60a5fa', label: 'audit logs',  dashed: true, sourceHandle: 'right' }));
     if (hasVault) E.push(mkEdge('e-vault-siem','vault', 'siem', { color: '#93c5fd', label: 'access logs', dashed: true }));
   }
@@ -1125,7 +1287,7 @@ function DetectionSummary({ d }: { d: DetectedContext }) {
     d.hasAuth                   && { label: 'Auth / IAM',   color: 'bg-rose-100 text-rose-700 border-rose-200' },
     d.hasStorage                && { label: 'Object Storage',color: 'bg-sky-100 text-sky-700 border-sky-200' },
     d.hasWAF                    && { label: 'WAF',          color: 'bg-red-100 text-red-700 border-red-200' },
-    d.hasVPN                    && { label: 'VPN / VNet',   color: 'bg-gray-100 text-gray-700 border-gray-200' },
+    d.hasVPN                    && { label: 'VPN / VNet',   color: 'bg-neutral-100 text-neutral-700 border-neutral-200' },
     d.hasCDN                    && { label: 'CDN',          color: 'bg-cyan-100 text-cyan-700 border-cyan-200' },
     d.hasCICD                   && { label: 'CI/CD',        color: 'bg-emerald-100 text-emerald-700 border-emerald-200' },
     d.hasMonitor                && { label: 'Monitoring',   color: 'bg-sky-100 text-sky-700 border-sky-200' },
@@ -1136,7 +1298,7 @@ function DetectionSummary({ d }: { d: DetectedContext }) {
 
   return (
     <div className="flex flex-wrap gap-1.5 items-center">
-      <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider mr-1">Detected:</span>
+      <span className="text-[10px] font-medium text-neutral-400 dark:text-neutral-500 uppercase tracking-wider mr-1">Detected:</span>
       {badges.map(b => (
         <span key={b.label} className={`text-[11px] font-medium px-2 py-0.5 rounded-full border ${b.color}`}>
           {b.label}
@@ -1176,7 +1338,7 @@ function NodeDetailPanel({ node: sel, onClose }: { node: SelNode; onClose: () =>
       animate={{ opacity: 1, x: 0,  scale: 1 }}
       exit={{   opacity: 0, x: 24, scale: 0.97 }}
       transition={{ duration: 0.18 }}
-      className="absolute top-4 right-4 w-64 rounded-2xl shadow-2xl border z-50 overflow-hidden bg-white"
+      className="absolute top-4 right-4 w-60 rounded-xl shadow-lg border z-50 overflow-hidden bg-white dark:bg-dark-card border-neutral-200 dark:border-dark-border"
       style={{ borderColor: colors.border }}
     >
       <div
@@ -1184,14 +1346,14 @@ function NodeDetailPanel({ node: sel, onClose }: { node: SelNode; onClose: () =>
         style={{ background: colors.bg, borderColor: `${colors.border}44` }}
       >
         <div className="flex items-center gap-2">
-          <SvgIcon name={sel.data.iconKey} size={22} />
+          <CloudIcon nodeType={sel.data.nodeType} iconKey={sel.data.iconKey} cloud={(sel.data.cloud ?? 'generic') as CloudContext} size={22} />
           <span className="font-bold text-sm truncate max-w-[150px]" style={{ color: colors.text }}>
             {sel.data.label}
           </span>
         </div>
         <button
           onClick={onClose}
-          className="w-6 h-6 flex items-center justify-center rounded-full hover:bg-black/10 text-gray-400 hover:text-gray-600 text-base leading-none transition-colors"
+          className="w-6 h-6 flex items-center justify-center rounded-full hover:bg-black/10 dark:hover:bg-white/10 text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 text-base leading-none transition-colors duration-150"
         >
           ×
         </button>
@@ -1199,23 +1361,23 @@ function NodeDetailPanel({ node: sel, onClose }: { node: SelNode; onClose: () =>
 
       <div className="px-4 py-3 space-y-3">
         <div>
-          <p className="text-[10px] text-gray-400 uppercase tracking-wider font-semibold mb-0.5">Component Type</p>
-          <p className="text-xs font-semibold text-gray-700 capitalize">{sel.data.nodeType.replace(/_/g, ' ')}</p>
+          <p className="text-[10px] text-neutral-400 dark:text-neutral-500 uppercase tracking-wider font-medium mb-0.5">Component Type</p>
+          <p className="text-xs font-semibold text-neutral-700 dark:text-neutral-300 capitalize">{sel.data.nodeType.replace(/_/g, ' ')}</p>
         </div>
 
         {sel.data.detail && (
           <div>
-            <p className="text-[10px] text-gray-400 uppercase tracking-wider font-semibold mb-0.5">Details</p>
-            <p className="text-xs text-gray-600 leading-relaxed">{sel.data.detail}</p>
+            <p className="text-[10px] text-neutral-400 dark:text-neutral-500 uppercase tracking-wider font-medium mb-0.5">Details</p>
+            <p className="text-xs text-neutral-600 dark:text-neutral-400 leading-relaxed">{sel.data.detail}</p>
           </div>
         )}
 
         {sel.data.tags && (sel.data.tags as string[]).length > 0 && (
           <div>
-            <p className="text-[10px] text-gray-400 uppercase tracking-wider font-semibold mb-1">Tags</p>
+            <p className="text-[10px] text-neutral-400 dark:text-neutral-500 uppercase tracking-wider font-medium mb-1">Tags</p>
             <div className="flex flex-wrap gap-1">
               {(sel.data.tags as string[]).map(tag => (
-                <span key={tag} className="text-[9px] px-1.5 py-0.5 rounded bg-gray-100 text-gray-600 border border-gray-200">{tag}</span>
+                <span key={tag} className="text-[9px] px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-dark-tertiary text-neutral-600 dark:text-neutral-400 border border-neutral-200 dark:border-dark-border">{tag}</span>
               ))}
             </div>
           </div>
@@ -1228,7 +1390,7 @@ function NodeDetailPanel({ node: sel, onClose }: { node: SelNode; onClose: () =>
             sel.data.risk === 'medium'   ? 'bg-yellow-50 border-yellow-200' :
                                            'bg-green-50 border-green-200'
           }`}>
-            <p className="text-[10px] text-gray-400 uppercase tracking-wider font-semibold mb-0.5">Risk Level</p>
+            <p className="text-[10px] text-neutral-400 dark:text-neutral-500 uppercase tracking-wider font-medium mb-0.5">Risk Level</p>
             <p className={`text-xs font-bold uppercase ${
               sel.data.risk === 'critical' ? 'text-red-700' :
               sel.data.risk === 'high'     ? 'text-orange-700' :
@@ -1263,20 +1425,20 @@ function DiagramLegend({ view }: { view: 'infra' | 'app' | 'security' }) {
     <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
       <div className="flex flex-wrap gap-x-4 gap-y-1.5">
         {nodeItems.map(i => (
-          <div key={i.l} className="flex items-center gap-1.5 text-xs text-gray-600">
+          <div key={i.l} className="flex items-center gap-1.5 text-xs text-neutral-600 dark:text-neutral-400">
             <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ background: i.c }} />
             {i.l}
           </div>
         ))}
       </div>
-      <div className="w-px h-4 bg-gray-200 hidden sm:block" />
+      <div className="w-px h-4 bg-neutral-200 dark:bg-dark-border hidden sm:block" />
       <div className="flex flex-wrap gap-x-4 gap-y-1.5">
         {[
-          { style: 'solid',    label: 'Sync call',  cls: 'border-gray-500' },
-          { style: 'dashed',   label: 'Async / optional', cls: 'border-dashed border-gray-400' },
+          { style: 'solid',    label: 'Sync call',  cls: 'border-neutral-500' },
+          { style: 'dashed',   label: 'Async / optional', cls: 'border-dashed border-neutral-400' },
           { style: 'animated', label: 'Active flow', cls: 'border-indigo-400' },
         ].map(e => (
-          <div key={e.label} className="flex items-center gap-1.5 text-xs text-gray-500">
+          <div key={e.label} className="flex items-center gap-1.5 text-xs text-neutral-500 dark:text-neutral-400">
             <div className={`w-6 border-t-2 flex-shrink-0 ${e.cls}`} />
             {e.label}
           </div>
@@ -1346,14 +1508,14 @@ function DiagramCanvasInner({
     const isFromHiddenLayers = rawNodes.length > 0;
     return (
       <div
-        className="rounded-2xl border border-gray-200/80 bg-slate-50/40 flex flex-col items-center justify-center gap-3"
+        className="rounded-xl border border-neutral-200 dark:border-dark-border bg-surface-secondary dark:bg-dark-tertiary flex flex-col items-center justify-center gap-3"
         style={{ height: fullscreen ? '100%' : 550 }}
       >
         <span className="text-4xl">{isFromHiddenLayers ? '🔍' : '📭'}</span>
-        <p className="text-sm font-semibold text-gray-500">
+        <p className="text-sm font-semibold text-neutral-500 dark:text-neutral-400">
           {isFromHiddenLayers ? 'All layers hidden' : 'No components detected for this view'}
         </p>
-        <p className="text-xs text-gray-400">
+        <p className="text-xs text-neutral-400 dark:text-neutral-500">
           {isFromHiddenLayers
             ? 'Re-enable a layer to see the diagram'
             : 'The uploaded codebase did not contain recognisable components for this diagram view'}
@@ -1364,7 +1526,7 @@ function DiagramCanvasInner({
 
   return (
     <div
-      className="relative rounded-2xl overflow-hidden border border-gray-200/80 bg-slate-50/40"
+      className="relative rounded-xl overflow-hidden border border-neutral-200 dark:border-dark-border bg-surface-secondary dark:bg-dark-tertiary"
       style={{ height: fullscreen ? '100%' : 550 }}
     >
       <ReactFlow
@@ -1384,18 +1546,18 @@ function DiagramCanvasInner({
         deleteKeyCode={null}
       >
         <Background variant={BackgroundVariant.Dots} gap={22} size={1.2} color="#cbd5e1" />
-        <Controls showInteractive={false} className="!border-gray-200 !shadow-md !rounded-xl overflow-hidden" />
+        <Controls showInteractive={false} className="!border-neutral-200 dark:!border-dark-border !shadow-sm !rounded-lg overflow-hidden" />
         <MiniMap
           nodeColor={(n) => NODE_COLORS[(n.data as ArchNodeData)?.nodeType ?? '']?.border ?? '#94a3b8'}
           maskColor="rgba(248,250,252,0.72)"
-          className="!border-gray-200 !shadow-md !rounded-xl overflow-hidden"
+          className="!border-neutral-200 dark:!border-dark-border !shadow-sm !rounded-lg overflow-hidden"
           pannable
           zoomable
         />
 
         {/* Top-left: hint */}
         <Panel position="top-left">
-          <div className="bg-white/95 backdrop-blur-sm border border-gray-200 rounded-xl px-3 py-2 text-[11px] text-gray-500 shadow-sm flex items-center gap-1.5">
+          <div className="bg-white/95 dark:bg-dark-card/95 backdrop-blur-sm border border-neutral-200 dark:border-dark-border rounded-lg px-2.5 py-1.5 text-[10px] text-neutral-500 dark:text-neutral-400 shadow-xs flex items-center gap-1.5">
             <span>🖱️</span>
             <span>Drag · Scroll to zoom · Click node</span>
           </div>
@@ -1405,15 +1567,15 @@ function DiagramCanvasInner({
         <Panel position="top-right">
           <div className="flex items-center gap-2">
             {/* Stats pill */}
-            <div className="bg-white/95 backdrop-blur-sm border border-gray-200 rounded-xl px-3 py-1.5 shadow-sm flex items-center gap-3 text-[11px] text-gray-500">
+            <div className="bg-white/95 dark:bg-dark-card/95 backdrop-blur-sm border border-neutral-200 dark:border-dark-border rounded-lg px-2.5 py-1.5 shadow-xs flex items-center gap-3 text-[10px] text-neutral-500 dark:text-neutral-400">
               <span className="flex items-center gap-1">
                 <span className="w-2 h-2 rounded-full bg-indigo-400 inline-block" />
-                <strong className="text-gray-700">{activeNodeCount}</strong> nodes
+                <strong className="text-neutral-700 dark:text-neutral-300">{activeNodeCount}</strong> nodes
               </span>
-              <span className="w-px h-3 bg-gray-200" />
+              <span className="w-px h-3 bg-neutral-200 dark:bg-dark-border" />
               <span className="flex items-center gap-1">
-                <span className="w-2 h-2 rounded-full bg-gray-300 inline-block" />
-                <strong className="text-gray-700">{activeEdgeCount}</strong> edges
+                <span className="w-2 h-2 rounded-full bg-neutral-300 dark:bg-neutral-600 inline-block" />
+                <strong className="text-neutral-700 dark:text-neutral-300">{activeEdgeCount}</strong> edges
               </span>
             </div>
 
@@ -1421,9 +1583,9 @@ function DiagramCanvasInner({
             <button
               onClick={handleFitView}
               title="Reset view"
-              className="bg-white/95 backdrop-blur-sm border border-gray-200 rounded-xl px-2.5 py-1.5 shadow-sm text-[11px] text-gray-600 hover:text-indigo-600 hover:border-indigo-300 transition-colors flex items-center gap-1.5 font-medium"
+              className="bg-white/95 dark:bg-dark-card/95 backdrop-blur-sm border border-neutral-200 dark:border-dark-border rounded-lg px-2 py-1.5 shadow-xs text-[10px] text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200 hover:border-neutral-300 dark:hover:border-neutral-600 transition-colors duration-150 flex items-center gap-1.5 font-medium"
             >
-              <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.5">
                 <path d="M1 6V1h5M10 1h5v5M15 10v5h-5M6 15H1v-5" strokeLinecap="round" strokeLinejoin="round"/>
               </svg>
               Fit
@@ -1433,7 +1595,7 @@ function DiagramCanvasInner({
             <button
               onClick={onToggleFullscreen}
               title={fullscreen ? 'Exit fullscreen' : 'Fullscreen'}
-              className="bg-white/95 backdrop-blur-sm border border-gray-200 rounded-xl px-2.5 py-1.5 shadow-sm text-[11px] text-gray-600 hover:text-indigo-600 hover:border-indigo-300 transition-colors flex items-center gap-1.5 font-medium"
+              className="bg-white/95 dark:bg-dark-card/95 backdrop-blur-sm border border-neutral-200 dark:border-dark-border rounded-lg px-2 py-1.5 shadow-xs text-[10px] text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200 hover:border-neutral-300 dark:hover:border-neutral-600 transition-colors duration-150 flex items-center gap-1.5 font-medium"
             >
               {fullscreen ? (
                 <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -1520,7 +1682,7 @@ function DiagramCanvas({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[100] bg-slate-900/80 backdrop-blur-sm flex flex-col p-4"
+          className="fixed inset-0 z-[100] bg-neutral-900/80 backdrop-blur-sm flex flex-col p-4"
         >
           <div className="flex items-center justify-between mb-3 px-1">
             <span className="text-sm font-semibold text-white/80">
@@ -1595,17 +1757,17 @@ export default function ArchitectureDiagram({ report }: { report: Report }) {
     return (
       <div className="space-y-5">
         <div>
-          <h2 className="text-xl font-bold text-gray-900 flex flex-wrap items-center gap-2">
+          <h2 className="text-xl font-semibold text-neutral-900 dark:text-neutral-100 flex flex-wrap items-center gap-2">
             🏛️ Architecture Diagrams
           </h2>
-          <p className="text-sm text-gray-500 mt-1">
+          <p className="text-sm text-neutral-500 dark:text-neutral-400 mt-1">
             Interactive, auto-generated diagrams inferred from your uploaded codebase and analysis results.
           </p>
         </div>
         <div className="card flex flex-col items-center justify-center gap-4 py-16">
           <span className="text-5xl">📭</span>
-          <p className="text-base font-semibold text-gray-600">No Architecture Components Detected</p>
-          <p className="text-sm text-gray-400 max-w-md text-center leading-relaxed">
+          <p className="text-base font-semibold text-neutral-600 dark:text-neutral-300">No Architecture Components Detected</p>
+          <p className="text-sm text-neutral-400 dark:text-neutral-500 max-w-md text-center leading-relaxed">
             The uploaded codebase did not contain recognisable infrastructure, application frameworks,
             databases, CI/CD pipelines, or security configurations. Upload a project with source code
             and configuration files to generate architecture diagrams.
@@ -1634,16 +1796,16 @@ export default function ArchitectureDiagram({ report }: { report: Report }) {
 
       {/* Header */}
       <div>
-        <h2 className="text-xl font-bold text-gray-900 flex flex-wrap items-center gap-2">
+        <h2 className="text-xl font-semibold text-neutral-900 dark:text-neutral-100 flex flex-wrap items-center gap-2">
           🏛️ Architecture Diagrams
-          <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-100">
+          <span className="badge badge-info">
             {cloudBadge} · Auto-generated
           </span>
-          {d.hasMicro      && <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-violet-50 text-violet-700 border border-violet-100">Microservices</span>}
-          {d.isServerless  && <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-100">Serverless</span>}
-          {d.hasKubernetes && <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-100">Kubernetes</span>}
+          {d.hasMicro      && <span className="badge" style={{ background: '#f5f3ff', color: '#6d28d9', border: '1px solid #ede9fe' }}>Microservices</span>}
+          {d.isServerless  && <span className="badge badge-warning">Serverless</span>}
+          {d.hasKubernetes && <span className="badge" style={{ background: '#f0f9ff', color: '#0369a1', border: '1px solid #e0f2fe' }}>Kubernetes</span>}
         </h2>
-        <p className="text-sm text-gray-500 mt-1">
+        <p className="text-sm text-neutral-500 dark:text-neutral-400 mt-1">
           Interactive, auto-generated diagrams inferred from your uploaded codebase and analysis results.
           Click any node to see details.
         </p>
@@ -1660,16 +1822,16 @@ export default function ArchitectureDiagram({ report }: { report: Report }) {
           <button
             key={tab.id}
             onClick={() => { setView(tab.id); setHiddenLayers(new Set()); }}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all border ${
+            className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium transition-all duration-150 border ${
               view === tab.id
-                ? 'bg-primary-600 text-white border-primary-600 shadow-md shadow-primary-100'
-                : 'bg-white text-gray-600 border-gray-200 hover:border-primary-300 hover:text-primary-700 hover:bg-primary-50'
+                ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 border-neutral-900 dark:border-white shadow-sm'
+                : 'bg-white dark:bg-dark-tertiary text-neutral-600 dark:text-neutral-400 border-neutral-200 dark:border-dark-border hover:border-neutral-300 dark:hover:border-neutral-600 hover:bg-neutral-50 dark:hover:bg-dark-hover'
             }`}
           >
             <span>{tab.icon}</span>
             {tab.label}
-            <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ml-0.5 ${
-              view === tab.id ? 'bg-white/20 text-white' : 'bg-gray-100 text-gray-500'
+            <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-md ml-0.5 ${
+              view === tab.id ? 'bg-white/20 text-white dark:bg-black/20 dark:text-neutral-900' : 'bg-neutral-100 dark:bg-dark-hover text-neutral-500 dark:text-neutral-400'
             }`}>
               {viewNodeCounts[tab.id]}
             </span>
@@ -1678,9 +1840,9 @@ export default function ArchitectureDiagram({ report }: { report: Report }) {
       </div>
 
       {/* Description */}
-      <div className="bg-gray-50 border border-gray-100 rounded-xl px-4 py-2.5 flex items-start gap-2.5">
+      <div className="bg-surface-secondary dark:bg-dark-tertiary border border-neutral-100 dark:border-dark-border rounded-lg px-4 py-2.5 flex items-start gap-2.5">
         <span className="text-lg shrink-0 mt-0.5">{current.icon}</span>
-        <p className="text-sm text-gray-600 leading-relaxed">{current.desc}</p>
+        <p className="text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">{current.desc}</p>
       </div>
 
       {/* Architecture quick-stats */}
@@ -1717,8 +1879,8 @@ export default function ArchitectureDiagram({ report }: { report: Report }) {
             bg: d.secRisks.hasCritical ? 'bg-red-50 border-red-100' : d.secRisks.hasHigh ? 'bg-orange-50 border-orange-100' : 'bg-emerald-50 border-emerald-100',
           },
         ].map(s => (
-          <div key={s.label} className={`rounded-xl border px-4 py-3 ${s.bg}`}>
-            <div className="text-[10px] text-gray-500 uppercase tracking-wider font-semibold mb-1 flex items-center gap-1">
+          <div key={s.label} className={`rounded-lg border px-3 py-2.5 ${s.bg}`}>
+            <div className="text-[10px] text-neutral-500 dark:text-neutral-400 uppercase tracking-wider font-medium mb-1 flex items-center gap-1">
               <span>{s.icon}</span> {s.label}
             </div>
             <div className={`text-xs font-bold truncate ${s.color}`} title={String(s.value)}>
@@ -1730,7 +1892,7 @@ export default function ArchitectureDiagram({ report }: { report: Report }) {
 
       {/* Layer toggles */}
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[11px] text-gray-400 font-semibold uppercase tracking-wider shrink-0">
+        <span className="text-[10px] text-neutral-400 dark:text-neutral-500 font-medium uppercase tracking-wider shrink-0">
           Toggle layers:
         </span>
         {LAYERS.map(l => {
@@ -1739,10 +1901,10 @@ export default function ArchitectureDiagram({ report }: { report: Report }) {
             <button
               key={l.id}
               onClick={() => toggleLayer(l.id)}
-              className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all ${
+              className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-medium border transition-all duration-150 ${
                 active
                   ? l.color
-                  : 'bg-white text-gray-400 border-gray-200 line-through opacity-55 hover:opacity-80'
+                  : 'bg-white dark:bg-dark-tertiary text-neutral-400 dark:text-neutral-500 border-neutral-200 dark:border-dark-border line-through opacity-55 hover:opacity-80'
               }`}
             >
               {active ? '●' : '○'} {l.label}
@@ -1773,8 +1935,8 @@ export default function ArchitectureDiagram({ report }: { report: Report }) {
       </AnimatePresence>
 
       {/* Legend */}
-      <div className="bg-white border border-gray-100 rounded-xl px-4 py-3">
-        <p className="text-[10px] text-gray-400 uppercase tracking-wider font-semibold mb-2">Legend</p>
+      <div className="card px-4 py-3">
+        <p className="text-[10px] text-neutral-400 dark:text-neutral-500 uppercase tracking-wider font-medium mb-2">Legend</p>
         <DiagramLegend view={view} />
       </div>
 
@@ -1783,12 +1945,12 @@ export default function ArchitectureDiagram({ report }: { report: Report }) {
         <motion.div
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          className={`rounded-2xl border p-5 ${d.secRisks.hasCritical ? 'bg-red-50 border-red-200' : 'bg-amber-50 border-amber-200'}`}
+          className={`rounded-xl border p-4 ${d.secRisks.hasCritical ? 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800/50' : 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800/50'}`}
         >
           <p className={`text-sm font-bold mb-2 ${d.secRisks.hasCritical ? 'text-red-700' : 'text-amber-700'}`}>
             {d.secRisks.hasCritical ? '🚨 Critical security vulnerabilities detected' : '⚠️ Security issues require attention'}
           </p>
-          <ul className="space-y-1 text-xs text-gray-600">
+          <ul className="space-y-1 text-xs text-neutral-600 dark:text-neutral-400">
             <li className="flex gap-2"><span className={d.secRisks.hasCritical ? 'text-red-500' : 'text-amber-500'}>•</span><span><strong>{d.secRisks.count}</strong> vulnerabilities identified — see highlighted nodes on diagram</span></li>
             {d.secRisks.hasHardcodedSecrets && (
               <li className="flex gap-2"><span className="text-red-500">•</span><span><strong>{d.secRisks.secretCount} hardcoded secret(s)</strong> detected — rotate immediately, use Secrets Manager</span></li>

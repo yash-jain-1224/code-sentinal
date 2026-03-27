@@ -368,39 +368,39 @@ export default function AvatarPanel({ isOpen, onClose, reportId, onReportUpdated
       {isOpen && (
         <>
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/30 backdrop-blur-sm z-40" onClick={onClose} />
+            className="fixed inset-0 bg-black/30 dark:bg-black/50 backdrop-blur-sm z-40" onClick={onClose} />
 
           <motion.div
             initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-            className="fixed right-0 top-0 h-full w-[480px] max-w-[90vw] bg-white shadow-2xl z-50 flex flex-col overflow-hidden"
+            className="fixed right-0 top-0 h-full w-[460px] max-w-[90vw] bg-white dark:bg-dark-secondary shadow-xl dark:shadow-dark-lg z-50 flex flex-col overflow-hidden border-l border-neutral-100 dark:border-dark-border"
           >
             {/* ── Header ── */}
-            <div className="bg-gradient-to-r from-indigo-600 via-purple-600 to-violet-600 p-4 flex items-center gap-3 shrink-0">
+            <div className="bg-neutral-900 dark:bg-dark p-3.5 flex items-center gap-3 shrink-0 border-b border-neutral-800 dark:border-dark-border">
               <div className="relative">
-                <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center ring-2 ring-white/30">
-                  <SpeakerWaveIcon className={`w-5 h-5 text-white transition-opacity ${isSpeaking ? 'opacity-100' : 'opacity-50'}`} />
+                <div className="w-9 h-9 rounded-full bg-white/10 flex items-center justify-center ring-2 ring-white/20">
+                  <SpeakerWaveIcon className={`w-4 h-4 text-white transition-opacity ${isSpeaking ? 'opacity-100' : 'opacity-50'}`} />
                 </div>
-                <motion.div className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-white"
+                <motion.div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-neutral-900 dark:border-dark"
                   animate={{ backgroundColor: isSpeaking ? '#34d399' : isLoading ? '#fbbf24' : '#34d399' }} />
               </div>
               <div className="flex-1 min-w-0">
-                <h3 className="text-white font-semibold text-sm">Lisa — AI Assistant</h3>
-                <p className="text-white/60 text-xs truncate">
+                <h3 className="text-white font-semibold text-sm leading-tight">Lisa — AI Assistant</h3>
+                <p className="text-white/50 text-xs truncate">
                   {isSpeaking        ? '🔊 Speaking…'
                     : isLoading      ? '⏳ Thinking…'
                     : videoState === 'synthesizing' ? '🎬 Rendering Lisa\'s video…'
                     : 'Powered by Azure AI Foundry'}
                 </p>
               </div>
-              <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-white/20 transition-colors">
-                <XMarkIcon className="w-5 h-5 text-white" />
+              <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-white/10 transition-colors duration-150">
+                <XMarkIcon className="w-4 h-4 text-white" />
               </button>
             </div>
 
             {/* ── Avatar Video Area ── */}
-            <div className="relative bg-gradient-to-b from-gray-950 to-gray-900 shrink-0 flex items-center justify-center overflow-hidden"
-              style={{ minHeight: 210 }}>
+            <div className="relative bg-neutral-950 dark:bg-dark shrink-0 flex items-center justify-center overflow-hidden"
+              style={{ minHeight: 200 }}>
 
               {/* Real Lisa video from Azure AI Foundry batch synthesis */}
               {/* Priority: response video > idle video > placeholder */}
@@ -425,7 +425,7 @@ export default function AvatarPanel({ isOpen, onClose, reportId, onReportUpdated
                     }
                     // Idle video without loop: stops on last frame (when idle/quiet)
                   }}
-                  className="w-full max-h-[210px] object-contain"
+                  className="w-full max-h-[200px] object-contain"
                   style={{ background: 'transparent' }}
                 >
                   <source src={responseVideoUrl || idleVideoUrl || ''} type="video/webm; codecs=vp9,opus" />
@@ -441,7 +441,7 @@ export default function AvatarPanel({ isOpen, onClose, reportId, onReportUpdated
                       transition={{ duration: isSpeaking ? 1 : 3, repeat: Infinity }} />
 
                     {/* Avatar circle */}
-                    <div className="relative w-[88px] h-[88px] rounded-full bg-gradient-to-br from-indigo-500 via-purple-500 to-violet-600 flex items-center justify-center shadow-2xl shadow-purple-600/40 ring-4 ring-white/10">
+                    <div className="relative w-[80px] h-[80px] rounded-full bg-neutral-800 dark:bg-neutral-700 flex items-center justify-center shadow-xl ring-4 ring-white/5">
                       <span className="text-4xl font-black text-white select-none tracking-tight">L</span>
 
                       {/* Audio bars */}
@@ -480,19 +480,19 @@ export default function AvatarPanel({ isOpen, onClose, reportId, onReportUpdated
             </div>
 
             {/* ── Messages ── */}
-            <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
+            <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2.5">
               {messages.map((msg) => (
-                <motion.div key={msg.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
+                <motion.div key={msg.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
                   className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                   {msg.role === 'assistant' && (
-                    <div className="w-6 h-6 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center mr-2 mt-1 shrink-0 shadow">
-                      <span className="text-[9px] font-black text-white">L</span>
+                    <div className="w-6 h-6 rounded-full bg-neutral-900 dark:bg-neutral-700 flex items-center justify-center mr-2 mt-1 shrink-0 shadow-xs">
+                      <span className="text-[9px] font-bold text-white">L</span>
                     </div>
                   )}
-                  <div className={`max-w-[82%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed shadow-sm ${
+                  <div className={`max-w-[82%] rounded-xl px-3.5 py-2 text-sm leading-relaxed shadow-xs ${
                     msg.role === 'user'
-                      ? 'bg-indigo-600 text-white rounded-br-sm'
-                      : 'bg-gray-100 text-gray-800 rounded-bl-sm'
+                      ? 'bg-neutral-900 dark:bg-white text-white dark:text-neutral-900 rounded-br-sm'
+                      : 'bg-neutral-50 dark:bg-dark-tertiary text-neutral-800 dark:text-neutral-200 rounded-bl-sm border border-neutral-100 dark:border-dark-border'
                   }`}>
                     <div className="whitespace-pre-wrap">
                       {msg.content.split('**').map((part, i) =>
@@ -502,7 +502,7 @@ export default function AvatarPanel({ isOpen, onClose, reportId, onReportUpdated
                     {msg.sections_affected && msg.sections_affected.length > 0 && (
                       <div className="mt-2 flex flex-wrap gap-1">
                         {msg.sections_affected.map(s => (
-                          <span key={s} className="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded-full text-xs font-medium">
+                          <span key={s} className="inline-flex items-center gap-1 px-2 py-0.5 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 rounded-md text-xs font-medium border border-emerald-100 dark:border-emerald-800/50">
                             <CheckCircleIcon className="w-3 h-3" />{SECTION_LABELS[s] || s}
                           </span>
                         ))}
@@ -515,12 +515,12 @@ export default function AvatarPanel({ isOpen, onClose, reportId, onReportUpdated
               {/* Typing dots */}
               {isLoading && (
                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex justify-start items-end gap-2">
-                  <div className="w-6 h-6 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shrink-0 shadow">
-                    <span className="text-[9px] font-black text-white">L</span>
+                  <div className="w-6 h-6 rounded-full bg-neutral-900 dark:bg-neutral-700 flex items-center justify-center shrink-0 shadow-xs">
+                    <span className="text-[9px] font-bold text-white">L</span>
                   </div>
-                  <div className="bg-gray-100 rounded-2xl rounded-bl-sm px-4 py-3 flex items-center gap-1">
+                  <div className="bg-neutral-50 dark:bg-dark-tertiary rounded-xl rounded-bl-sm px-3.5 py-2.5 flex items-center gap-1 border border-neutral-100 dark:border-dark-border">
                     {[0, 0.15, 0.3].map((d, i) => (
-                      <motion.div key={i} className="w-1.5 h-1.5 bg-gray-400 rounded-full"
+                      <motion.div key={i} className="w-1.5 h-1.5 bg-neutral-400 dark:bg-neutral-500 rounded-full"
                         animate={{ y: [0, -5, 0] }} transition={{ duration: 0.5, repeat: Infinity, delay: d }} />
                     ))}
                   </div>
@@ -532,11 +532,11 @@ export default function AvatarPanel({ isOpen, onClose, reportId, onReportUpdated
             {/* ── Quick Actions ── */}
             {messages.length <= 1 && (
               <div className="px-4 pb-2 shrink-0">
-                <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wide mb-2">Quick actions</p>
+                <p className="text-[10px] font-semibold text-neutral-400 dark:text-neutral-500 uppercase tracking-wider mb-2">Quick actions</p>
                 <div className="flex flex-wrap gap-1.5">
                   {QUICK_ACTIONS.map((action) => (
                     <button key={action.label} onClick={() => sendMessage(action.message)} disabled={isLoading}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gray-50 hover:bg-indigo-50 text-gray-600 hover:text-indigo-700 rounded-full text-xs font-medium transition-all border border-gray-200 hover:border-indigo-200 disabled:opacity-40 shadow-sm">
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1.5 bg-neutral-50 dark:bg-dark-tertiary hover:bg-neutral-100 dark:hover:bg-dark-hover text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-neutral-200 rounded-lg text-xs font-medium transition-all duration-150 border border-neutral-100 dark:border-dark-border disabled:opacity-40 shadow-xs">
                       <action.icon className="w-3.5 h-3.5" />{action.label}
                     </button>
                   ))}
@@ -545,11 +545,11 @@ export default function AvatarPanel({ isOpen, onClose, reportId, onReportUpdated
             )}
 
             {/* ── Input Bar ── */}
-            <div className="px-4 py-3 border-t border-gray-200 bg-gray-50 shrink-0">
+            <div className="px-4 py-3 border-t border-neutral-100 dark:border-dark-border bg-surface-secondary dark:bg-dark shrink-0">
               <div className="flex items-center gap-2">
                 {/* Mic */}
                 <button onClick={toggleMic} title={isListening ? 'Stop listening' : 'Voice input'}
-                  className={`p-2.5 rounded-xl transition-all shrink-0 ${isListening ? 'bg-red-500 hover:bg-red-600 text-white shadow-lg shadow-red-500/30' : 'bg-gray-200 hover:bg-gray-300 text-gray-600'}`}>
+                  className={`p-2 rounded-lg transition-all duration-150 shrink-0 ${isListening ? 'bg-accent-error hover:bg-red-600 text-white shadow-sm' : 'bg-neutral-100 dark:bg-dark-tertiary hover:bg-neutral-200 dark:hover:bg-dark-hover text-neutral-600 dark:text-neutral-400'}`}>
                   {isListening
                     ? <motion.div animate={{ scale: [1, 1.2, 1] }} transition={{ duration: 0.7, repeat: Infinity }}><StopIcon className="w-4 h-4" /></motion.div>
                     : <MicSolid className="w-4 h-4" />
@@ -562,26 +562,26 @@ export default function AvatarPanel({ isOpen, onClose, reportId, onReportUpdated
                   placeholder={isListening ? '🎙 Listening — speak now…' : 'Ask Lisa anything about your report…'}
                   disabled={isLoading}
                   readOnly={isListening}
-                  className={`flex-1 px-4 py-2.5 bg-white border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent placeholder:text-gray-400 disabled:opacity-50 transition-colors ${
-                    isListening ? 'border-red-300 bg-red-50 text-red-700 cursor-not-allowed' : 'border-gray-200'
+                  className={`flex-1 px-3 py-2 bg-white dark:bg-dark-tertiary border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-neutral-900/10 dark:focus:ring-white/10 focus:border-neutral-300 dark:focus:border-neutral-600 placeholder:text-neutral-400 dark:placeholder:text-neutral-500 disabled:opacity-50 transition-all duration-150 ${
+                    isListening ? 'border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400 cursor-not-allowed' : 'border-neutral-200 dark:border-dark-border text-neutral-900 dark:text-neutral-100'
                   }`}
                 />
 
                 {/* Stop audio */}
                 {isSpeaking && (
                   <button onClick={stopAudio} title="Stop speaking"
-                    className="p-2.5 bg-amber-100 hover:bg-amber-200 text-amber-700 rounded-xl transition-colors shrink-0">
-                    <StopIcon className="w-5 h-5" />
+                    className="p-2 bg-amber-50 dark:bg-amber-900/30 hover:bg-amber-100 dark:hover:bg-amber-900/50 text-amber-700 dark:text-amber-400 rounded-lg transition-colors duration-150 shrink-0">
+                    <StopIcon className="w-4 h-4" />
                   </button>
                 )}
 
                 {/* Send */}
                 <button onClick={() => { stopMic(); sendMessage(); }} disabled={isLoading || !input.trim()}
-                  className="p-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-300 text-white rounded-xl transition-colors disabled:cursor-not-allowed shrink-0">
-                  {isLoading ? <ArrowPathIcon className="w-5 h-5 animate-spin" /> : <PaperAirplaneIcon className="w-5 h-5" />}
+                  className="p-2 bg-neutral-900 dark:bg-white hover:bg-black dark:hover:bg-neutral-100 disabled:bg-neutral-200 dark:disabled:bg-neutral-700 text-white dark:text-neutral-900 rounded-lg transition-colors duration-150 disabled:cursor-not-allowed shrink-0">
+                  {isLoading ? <ArrowPathIcon className="w-4 h-4 animate-spin" /> : <PaperAirplaneIcon className="w-4 h-4" />}
                 </button>
               </div>
-              <p className="text-[10px] text-gray-400 mt-1.5 text-center">
+              <p className="text-[10px] text-neutral-400 dark:text-neutral-500 mt-1.5 text-center">
                 Lisa can update your report in real-time · Azure AI Foundry + GPT-5.2
               </p>
             </div>

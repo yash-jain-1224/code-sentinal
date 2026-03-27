@@ -104,28 +104,28 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="h-screen w-full flex overflow-hidden">
+    <div className="h-screen w-full flex overflow-hidden bg-white dark:bg-dark">
       {/* Left Panel */}
       <div
         className="hidden lg:flex lg:w-1/2 xl:w-[55%] h-full relative bg-cover bg-center bg-no-repeat"
         style={{ backgroundImage: `url(${loginBackground})` }}
       >
-        <div className="absolute inset-0 bg-gradient-to-br from-slate-900/80 via-slate-900/60 to-transparent" />
-        <div className="relative z-10 flex flex-col justify-center px-12 xl:px-20">
-          <div className="flex items-center gap-4 mb-6">
-            <div className="inline-flex items-center justify-center w-14 h-14 rounded-xl bg-transparent shadow-lg">
-              <img className="w-16 h-16" src={applicationIcon} />
+        <div className="absolute inset-0 bg-gradient-to-br from-black/80 via-black/60 to-transparent" />
+        <div className="relative z-10 flex flex-col justify-center px-10 xl:px-16">
+          <div className="flex items-center gap-3 mb-5">
+            <div className="inline-flex items-center justify-center w-11 h-11 rounded-lg bg-transparent">
+              <img className="w-12 h-12" src={applicationIcon} />
             </div>
             <div>
-              <h1 className="text-3xl xl:text-4xl font-bold text-white tracking-tight">
+              <h1 className="text-2xl xl:text-3xl font-bold text-white tracking-tight">
                 Insider
               </h1>
-              <p className="text-primary-300 text-sm font-medium mt-0.5">
+              <p className="text-neutral-400 text-xs font-medium mt-0.5">
                 AI Assessment Platform
               </p>
             </div>
           </div>
-          <p className="text-slate-300 text-lg max-w-md leading-relaxed">
+          <p className="text-neutral-300 text-base max-w-md leading-relaxed">
             AI-powered code intelligence for faster, smarter engineering.
             From review to transformation — all in one platform.
           </p>
@@ -133,26 +133,26 @@ export default function LoginPage() {
       </div>
 
       {/* Right Panel */}
-      <div className="w-full lg:w-1/2 xl:w-[45%] h-full flex items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-4 sm:p-6 lg:p-8">
+      <div className="w-full lg:w-1/2 xl:w-[45%] h-full flex items-center justify-center bg-neutral-950 p-4 sm:p-6 lg:p-8">
         <div className="w-full max-w-md animate-slide-up max-h-[90vh] overflow-y-auto">
 
           {/* Mobile Logo */}
-          <div className="lg:hidden text-center mb-6">
-            <div className="inline-flex items-center justify-center w-12 h-12 bg-transparent">
+          <div className="lg:hidden text-center mb-5">
+            <div className="inline-flex items-center justify-center w-10 h-10 bg-transparent">
               <img className="w-8 h-8" src={applicationIcon} />
             </div>
-            <h1 className="text-xl font-bold text-white">Insider</h1>
-            <p className="text-slate-400 text-sm">AI Assessment Platform</p>
+            <h1 className="text-lg font-bold text-white">Insider</h1>
+            <p className="text-neutral-500 text-xs">AI Assessment Platform</p>
           </div>
 
-          <div className="bg-slate-800/50 backdrop-blur-xl rounded-2xl border border-slate-700/50 shadow-2xl shadow-black/20 p-5 sm:p-6">
+          <div className="bg-neutral-900/50 backdrop-blur-xl rounded-xl border border-neutral-800 shadow-xl p-5">
 
             {/* Microsoft Sign In Button */}
             <button
               type="button"
               onClick={handleMicrosoftLogin}
               disabled={msalLoading || isLoading}
-              className="w-full flex items-center justify-center gap-3 bg-slate-700/50 hover:bg-slate-700 text-white font-medium py-2.5 px-4 rounded-xl border border-slate-600 transition-all duration-200 hover:shadow-lg hover:shadow-black/10 focus:outline-none focus:ring-2 focus:ring-primary-500/50 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full flex items-center justify-center gap-2.5 bg-neutral-800/50 hover:bg-neutral-800 text-white text-sm font-medium py-2.5 px-4 rounded-lg border border-neutral-700 transition-all duration-150 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-white/10 disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.98]"
             >
               {msalLoading ? (
                 <div className="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent" />
@@ -167,64 +167,64 @@ export default function LoginPage() {
               <>
                 <div className="relative my-4">
                   <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-slate-600/50" />
+                    <div className="w-full border-t border-neutral-800" />
                   </div>
                   <div className="relative flex justify-center text-sm">
-                    <span className="px-3 bg-slate-800/50 text-slate-400 text-xs">Dev mode only</span>
+                    <span className="px-3 bg-neutral-900/50 text-neutral-500 text-xxs">Dev mode only</span>
                   </div>
                 </div>
 
-                <form onSubmit={handleDevSubmit} className="space-y-4">
+                <form onSubmit={handleDevSubmit} className="space-y-3">
                   <div>
-                    <label htmlFor="email" className="block text-sm font-medium text-slate-300 mb-1.5">Email</label>
+                    <label htmlFor="email" className="block text-xs font-medium text-neutral-400 mb-1">Email</label>
                     <input
                       id="email"
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="block w-full rounded-xl border border-slate-600 bg-slate-900/50 px-3.5 py-2.5 text-white placeholder-slate-500 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 transition-all duration-200"
+                      className="block w-full rounded-lg border border-neutral-700 bg-neutral-900/50 px-3 py-2 text-sm text-white placeholder-neutral-600 focus:border-neutral-500 focus:outline-none focus:ring-2 focus:ring-white/5 transition-all duration-150"
                       required
                     />
                   </div>
                   <div>
-                    <label htmlFor="name" className="block text-sm font-medium text-slate-300 mb-1.5">Name</label>
+                    <label htmlFor="name" className="block text-xs font-medium text-neutral-400 mb-1">Name</label>
                     <input
                       id="name"
                       type="text"
                       value={name}
                       onChange={(e) => setName(e.target.value)}
-                      className="block w-full rounded-xl border border-slate-600 bg-slate-900/50 px-3.5 py-2.5 text-white placeholder-slate-500 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 transition-all duration-200"
+                      className="block w-full rounded-lg border border-neutral-700 bg-neutral-900/50 px-3 py-2 text-sm text-white placeholder-neutral-600 focus:border-neutral-500 focus:outline-none focus:ring-2 focus:ring-white/5 transition-all duration-150"
                       required
                     />
                   </div>
                   <div>
-                    <label htmlFor="role" className="block text-sm font-medium text-slate-300 mb-1.5">Role</label>
+                    <label htmlFor="role" className="block text-xs font-medium text-neutral-400 mb-1">Role</label>
                     <select
                       id="role"
                       value={role}
                       onChange={(e) => setRole(e.target.value)}
-                      className="block w-full rounded-xl border border-slate-600 bg-slate-900/50 px-3.5 py-2.5 text-white focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 transition-all duration-200"
+                      className="block w-full rounded-lg border border-neutral-700 bg-neutral-900/50 px-3 py-2 text-sm text-white focus:border-neutral-500 focus:outline-none focus:ring-2 focus:ring-white/5 transition-all duration-150"
                     >
-                      <option value="admin" className="bg-slate-800">Admin</option>
-                      <option value="developer" className="bg-slate-800">Developer</option>
-                      <option value="viewer" className="bg-slate-800">Viewer</option>
+                      <option value="admin" className="bg-neutral-900">Admin</option>
+                      <option value="developer" className="bg-neutral-900">Developer</option>
+                      <option value="viewer" className="bg-neutral-900">Viewer</option>
                     </select>
                   </div>
                   <button
                     type="submit"
                     disabled={isLoading}
-                    className="w-full flex items-center justify-center gap-2 bg-white hover:bg-slate-100 text-slate-900 font-semibold py-2.5 px-4 rounded-xl transition-all duration-200 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full flex items-center justify-center gap-2 bg-white hover:bg-neutral-100 text-neutral-900 font-semibold text-sm py-2.5 px-4 rounded-lg transition-all duration-150 disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.98]"
                   >
                     {isLoading ? (
-                      <><div className="animate-spin rounded-full h-4 w-4 border-2 border-slate-900 border-t-transparent" />Signing in...</>
+                      <><div className="animate-spin rounded-full h-4 w-4 border-2 border-neutral-900 dark:border-neutral-100 border-t-transparent" />Signing in...</>
                     ) : 'Login (Dev)'}
                   </button>
                 </form>
               </>
             )}
 
-            <div className="mt-4 pt-4 border-t border-slate-700/50">
-              <p className="text-xs text-slate-500 text-center leading-relaxed">
+            <div className="mt-4 pt-3 border-t border-neutral-800">
+              <p className="text-xxs text-neutral-600 text-center leading-relaxed">
                 Sign in with your Microsoft / Azure Entra ID account.
               </p>
             </div>

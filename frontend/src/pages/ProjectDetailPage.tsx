@@ -54,7 +54,7 @@ function StatusBadge({ status }: { status: string }) {
     failed: 'badge-danger',
   };
   return (
-    <span className={`badge text-sm ${map[status] || 'badge-gray'}`}>
+    <span className={`badge ${map[status] || 'badge-gray'}`}>
       {status.charAt(0).toUpperCase() + status.slice(1)}
     </span>
   );
@@ -70,20 +70,20 @@ function ScoreCard({
   icon: React.ElementType;
 }) {
   const s = value ?? 0;
-  const color = s >= 70 ? 'text-green-500' : s >= 40 ? 'text-yellow-500' : 'text-red-500';
-  const bar = s >= 70 ? 'bg-green-500' : s >= 40 ? 'bg-yellow-500' : 'bg-red-500';
+  const color = s >= 70 ? 'text-emerald-600 dark:text-emerald-400' : s >= 40 ? 'text-amber-600 dark:text-amber-400' : 'text-red-600 dark:text-red-400';
+  const bar = s >= 70 ? 'bg-emerald-500' : s >= 40 ? 'bg-amber-500' : 'bg-red-500';
 
   return (
-    <div className="card p-5">
-      <div className="flex items-center gap-2 mb-3">
-        <Icon className={`w-5 h-5 ${color}`} />
-        <span className="text-sm font-medium text-gray-600">{label}</span>
+    <div className="card p-4">
+      <div className="flex items-center gap-2 mb-2.5">
+        <Icon className={`w-4 h-4 ${color}`} />
+        <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400">{label}</span>
       </div>
-      <div className={`text-3xl font-bold ${color}`}>
+      <div className={`text-2xl font-bold ${color}`}>
         {value !== null ? Math.round(value) : '—'}
-        <span className="text-sm font-normal text-gray-400 ml-1">/ 100</span>
+        <span className="text-xs font-normal text-neutral-400 dark:text-neutral-500 ml-1">/ 100</span>
       </div>
-      <div className="mt-3 h-2 bg-gray-200 rounded-full overflow-hidden">
+      <div className="mt-2.5 h-1.5 bg-neutral-100 dark:bg-dark-tertiary rounded-full overflow-hidden">
         <motion.div
           className={`h-full rounded-full ${bar}`}
           initial={{ width: 0 }}
@@ -116,24 +116,24 @@ function AnalysisProgress({
   const hasRealData = status !== null && progress > 0;
 
   return (
-    <div className="card p-6">
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="text-lg font-semibold text-gray-900">Analysis Progress</h3>
+    <div className="card p-5">
+      <div className="flex items-center justify-between mb-3">
+        <h3 className="text-base font-semibold text-neutral-900 dark:text-neutral-100">Analysis Progress</h3>
         <AnimatePresence>
           {connectionState !== 'idle' && <LiveIndicator state={connectionState} />}
         </AnimatePresence>
       </div>
 
-      <div className="mb-4">
-        <div className="flex justify-between text-sm mb-1">
-          <span className="text-gray-600">
+      <div className="mb-3">
+        <div className="flex justify-between text-xs mb-1">
+          <span className="text-neutral-500 dark:text-neutral-400">
             {status?.current_step ?? 'Connecting to analysis stream…'}
           </span>
-          <span className="font-medium text-primary-600">
+          <span className="font-medium text-neutral-900 dark:text-neutral-100">
             {hasRealData ? `${Math.round(progress)}%` : '—'}
           </span>
         </div>
-        <div className="h-3 bg-gray-200 rounded-full overflow-hidden relative">
+        <div className="h-2 bg-neutral-100 dark:bg-dark-tertiary rounded-full overflow-hidden relative">
           {/* Indeterminate shimmer while waiting for first WS message */}
           {!hasRealData && (
             <motion.div
@@ -154,7 +154,7 @@ function AnalysisProgress({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
         {steps.map((step, i) => {
           const pct = ((i + 1) / steps.length) * 100;
           const done = progress >= pct;
@@ -162,12 +162,12 @@ function AnalysisProgress({
           return (
             <div
               key={step}
-              className={`flex items-center gap-2 text-xs rounded-lg px-3 py-2 ${
+              className={`flex items-center gap-1.5 text-xs rounded-lg px-2.5 py-1.5 transition-colors ${
                 done
-                  ? 'bg-green-50 text-green-700'
+                  ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'
                   : active
-                  ? 'bg-primary-50 text-primary-700 animate-pulse'
-                  : 'bg-gray-50 text-gray-400'
+                  ? 'bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 animate-pulse'
+                  : 'bg-neutral-50 text-neutral-400 dark:bg-dark-tertiary dark:text-neutral-500'
               }`}
             >
               {done ? (
@@ -189,8 +189,8 @@ function AnalysisProgress({
 function InfoItem({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div>
-      <dt className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">{label}</dt>
-      <dd className="text-sm text-gray-900">{value}</dd>
+      <dt className="text-xxs font-medium text-neutral-400 dark:text-neutral-500 uppercase tracking-wider mb-0.5">{label}</dt>
+      <dd className="text-sm text-neutral-900 dark:text-neutral-100">{value}</dd>
     </div>
   );
 }
@@ -203,17 +203,17 @@ function LiveIndicator({ state }: { state: WsConnectionState }) {
     connecting: {
       icon: <ArrowPathIcon className="w-3 h-3 animate-spin" />,
       label: 'Connecting…',
-      cls: 'bg-yellow-50 text-yellow-700 border-yellow-200',
+      cls: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/30 dark:text-amber-400 dark:border-amber-800/50',
     },
     live: {
       icon: <SignalIcon className="w-3 h-3" />,
       label: 'Live',
-      cls: 'bg-green-50 text-green-700 border-green-200',
+      cls: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-400 dark:border-emerald-800/50',
     },
     fallback: {
       icon: <WifiIcon className="w-3 h-3" />,
       label: 'Polling',
-      cls: 'bg-blue-50 text-blue-700 border-blue-200',
+      cls: 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-900/30 dark:text-blue-400 dark:border-blue-800/50',
     },
   } as const;
 
@@ -287,31 +287,31 @@ function ReportPreviewModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-slate-900/80 backdrop-blur-sm" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex flex-col bg-neutral-900/80 backdrop-blur-sm" onClick={onClose}>
       <div
-        className="flex items-center justify-between px-5 py-3 bg-white border-b border-slate-200 shrink-0"
+        className="flex items-center justify-between px-5 py-2.5 bg-white dark:bg-dark-card border-b border-neutral-200 dark:border-dark-border shrink-0"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3">
           <span className="text-lg">{format === 'pdf' ? '📄' : '📝'}</span>
           <div>
-            <p className="text-sm font-semibold text-slate-800">
+            <p className="text-sm font-semibold text-neutral-800 dark:text-neutral-200">
               {format === 'pdf' ? 'PDF Preview' : 'Word Document Preview'}
             </p>
-            <p className="text-xs text-slate-400">report-{reportId.slice(0, 8)}….{format}</p>
+            <p className="text-xs text-neutral-400 dark:text-neutral-500">report-{reportId.slice(0, 8)}….{format}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={handleDownload}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-medium hover:bg-blue-700 transition-colors"
+            className="btn-primary flex items-center gap-1.5 text-xs py-1.5 px-3"
           >
             <DocumentArrowDownIcon className="w-4 h-4" />
             Download
           </button>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition-colors"
+            className="p-1.5 rounded-lg text-neutral-400 hover:bg-neutral-100 dark:hover:bg-dark-hover transition-colors"
           >
             <svg className="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
               <path d="M6.28 5.22a.75.75 0 00-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 101.06 1.06L10 11.06l3.72 3.72a.75.75 0 101.06-1.06L11.06 10l3.72-3.72a.75.75 0 00-1.06-1.06L10 8.94 6.28 5.22z" />
@@ -322,17 +322,17 @@ function ReportPreviewModal({
       <div className="flex-1 overflow-hidden" onClick={(e) => e.stopPropagation()}>
         {loading && (
           <div className="h-full flex flex-col items-center justify-center gap-3 text-white">
-            <svg className="animate-spin w-8 h-8 text-blue-400" viewBox="0 0 24 24">
+            <svg className="animate-spin w-8 h-8 text-neutral-400" viewBox="0 0 24 24">
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
             </svg>
-            <p className="text-sm text-slate-300">Loading {format.toUpperCase()} preview…</p>
+            <p className="text-sm text-neutral-400">Loading {format.toUpperCase()} preview…</p>
           </div>
         )}
         {error && !loading && (
           <div className="h-full flex flex-col items-center justify-center gap-3">
             <p className="text-red-400 font-semibold">Preview failed</p>
-            <p className="text-sm text-slate-400">{error}</p>
+            <p className="text-sm text-neutral-400">{error}</p>
           </div>
         )}
         {!loading && !error && format === 'pdf' && pdfUrl && (
@@ -378,12 +378,12 @@ function ReportRow({ report }: { report: Report }) {
   return (
     <>
       {preview && <ReportPreviewModal reportId={report.id} format={preview} onClose={() => setPreview(null)} />}
-      <div className="flex items-center justify-between px-6 py-4 hover:bg-gray-50 transition-colors gap-4">
-        <Link to={`/reports/${report.id}`} className="flex items-center gap-3 flex-1 min-w-0">
-          <DocumentChartBarIcon className="w-5 h-5 text-primary-500 flex-shrink-0" />
+      <div className="flex items-center justify-between px-5 py-3 hover:bg-neutral-50 dark:hover:bg-dark-hover transition-colors gap-3">
+        <Link to={`/reports/${report.id}`} className="flex items-center gap-2.5 flex-1 min-w-0">
+          <DocumentChartBarIcon className="w-4 h-4 text-neutral-400 dark:text-neutral-500 flex-shrink-0" />
           <div className="min-w-0">
-            <p className="font-medium text-gray-900 truncate">{report.title}</p>
-            <p className="text-xs text-gray-500 mt-0.5">
+            <p className="font-medium text-neutral-900 dark:text-neutral-100 truncate text-sm">{report.title}</p>
+            <p className="text-xxs text-neutral-400 dark:text-neutral-500 mt-0.5">
               {report.report_type} · v{report.version} · {new Date(report.created_at).toLocaleDateString()}
             </p>
           </div>
@@ -541,8 +541,8 @@ export default function ProjectDetailPage() {
     return (
       <div className="flex flex-col items-center justify-center py-20 text-center">
         <IllustrationError className="w-40 h-40 mb-4" />
-        <h2 className="text-lg font-semibold text-gray-900 mb-2">Project not found</h2>
-        <p className="text-gray-500 mb-5 max-w-xs">This project may have been deleted or you don't have access to it.</p>
+        <h2 className="text-lg font-semibold text-neutral-900 dark:text-neutral-100 mb-2">Project not found</h2>
+        <p className="text-neutral-500 dark:text-neutral-400 mb-5 max-w-xs">This project may have been deleted or you don't have access to it.</p>
         <button onClick={() => navigate('/projects')} className="btn-primary">
           Back to Projects
         </button>
@@ -576,18 +576,18 @@ export default function ProjectDetailPage() {
         <div>
           <button
             onClick={() => navigate('/projects')}
-            className="flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700 mb-3"
+            className="flex items-center gap-1 text-xs text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 mb-2 transition-colors"
           >
-            <ArrowLeftIcon className="w-4 h-4" /> Back to Projects
+            <ArrowLeftIcon className="w-3.5 h-3.5" /> Back to Projects
           </button>
-          <div className="flex items-center gap-3 flex-wrap">
-            <h1 className="text-2xl font-bold text-gray-900">{p.name}</h1>
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <h1 className="text-xl font-bold text-neutral-900 dark:text-neutral-100">{p.name}</h1>
             <StatusBadge status={p.status} />
             <AnimatePresence>
               {isActive && <LiveIndicator state={connectionState} />}
             </AnimatePresence>
           </div>
-          {p.description && <p className="text-gray-500 mt-1">{p.description}</p>}
+          {p.description && <p className="text-neutral-500 dark:text-neutral-400 mt-1 text-sm">{p.description}</p>}
         </div>
         <div className="flex items-center gap-2">
           {canAnalyze && (
@@ -635,11 +635,11 @@ export default function ProjectDetailPage() {
 
       {/* Error banner */}
       {isFailed && p.error_message && (
-        <div className="bg-red-50 border border-red-200 rounded-xl p-4 flex items-start gap-3">
-          <ExclamationTriangleIcon className="w-5 h-5 text-red-500 flex-shrink-0 mt-0.5" />
+        <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800/50 rounded-xl p-3.5 flex items-start gap-2.5">
+          <ExclamationTriangleIcon className="w-4 h-4 text-red-500 flex-shrink-0 mt-0.5" />
           <div>
-            <h4 className="font-medium text-red-800">Analysis Failed</h4>
-            <p className="text-sm text-red-600 mt-1">{p.error_message}</p>
+            <h4 className="font-medium text-red-800 dark:text-red-400 text-sm">Analysis Failed</h4>
+            <p className="text-xs text-red-600 dark:text-red-300 mt-0.5">{p.error_message}</p>
           </div>
         </div>
       )}
@@ -661,9 +661,9 @@ export default function ProjectDetailPage() {
       </AnimatePresence>
 
       {/* Project Info */}
-      <div className="card p-6">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Project Information</h3>
-        <dl className="grid grid-cols-2 sm:grid-cols-4 gap-6">
+      <div className="card p-5">
+        <h3 className="text-base font-semibold text-neutral-900 dark:text-neutral-100 mb-3">Project Information</h3>
+        <dl className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <InfoItem label="File" value={p.file_name || '—'} />
           <InfoItem label="Size" value={formatBytes(p.file_size)} />
           <InfoItem label="Total Files" value={p.total_files ?? '—'} />
@@ -708,8 +708,8 @@ export default function ProjectDetailPage() {
       {/* Scores */}
       {isCompleted && (
         <div>
-          <h3 className="text-lg font-semibold text-gray-900 mb-4">Analysis Scores</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <h3 className="text-base font-semibold text-neutral-900 dark:text-neutral-100 mb-3">Analysis Scores</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <ScoreCard label="Code Quality" value={p.code_quality_score} icon={ChartBarIcon} />
             <ScoreCard label="Security" value={p.security_score} icon={ShieldCheckIcon} />
             <ScoreCard label="Cloud Readiness" value={p.cloud_readiness_score} icon={CloudIcon} />
@@ -719,13 +719,13 @@ export default function ProjectDetailPage() {
 
       {/* Reports */}
       <div className="card">
-        <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-          <h3 className="text-lg font-semibold text-gray-900">Reports</h3>
+        <div className="px-5 py-3 border-b border-neutral-100 dark:border-dark-border flex items-center justify-between">
+          <h3 className="text-base font-semibold text-neutral-900 dark:text-neutral-100">Reports</h3>
           {isCompleted && (
             <button
               onClick={handleTriggerAnalysis}
               disabled={actionLoading}
-              className="text-sm text-primary-600 hover:text-primary-700 font-medium flex items-center gap-1"
+              className="text-xs text-neutral-500 hover:text-neutral-700 dark:text-neutral-400 dark:hover:text-neutral-200 font-medium flex items-center gap-1 transition-colors"
             >
               <ArrowPathIcon className="w-4 h-4" /> Re-run Analysis
             </button>
@@ -733,13 +733,13 @@ export default function ProjectDetailPage() {
         </div>
 
         {reportsLoading ? (
-          <div className="p-8 text-center">
-            <div className="animate-spin rounded-full h-6 w-6 border-2 border-primary-500 border-t-transparent mx-auto" />
+          <div className="p-6 text-center">
+            <div className="animate-spin rounded-full h-5 w-5 border-2 border-neutral-300 border-t-neutral-700 dark:border-neutral-600 dark:border-t-neutral-300 mx-auto" />
           </div>
         ) : reports.length === 0 ? (
-          <div className="p-12 text-center">
-            <DocumentChartBarIcon className="w-10 h-10 text-gray-300 mx-auto mb-3" />
-            <p className="text-gray-500">No reports generated yet</p>
+          <div className="p-10 text-center">
+            <DocumentChartBarIcon className="w-8 h-8 text-neutral-200 dark:text-neutral-600 mx-auto mb-2.5" />
+            <p className="text-neutral-500 dark:text-neutral-400 text-sm">No reports generated yet</p>
             {canAnalyze && (
               <button onClick={handleTriggerAnalysis} className="btn-primary mt-4 text-sm">
                 Start Analysis
@@ -747,7 +747,7 @@ export default function ProjectDetailPage() {
             )}
           </div>
         ) : (
-          <div className="divide-y divide-gray-100">
+          <div className="divide-y divide-neutral-100 dark:divide-dark-border">
             {/* Deduplicate — show one row per unique report title/type */}
             {Array.from(
               new Map(reports.map((r) => [r.report_type + r.title, r])).values()

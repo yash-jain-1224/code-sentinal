@@ -2,80 +2,189 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ━━━ Base ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 @layer base {
+  html {
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Light theme (default) */
   body {
-    @apply bg-gray-50 text-gray-900 antialiased;
+    @apply bg-white text-neutral-900 antialiased;
+  }
+
+  /* Dark theme */
+  .dark body {
+    background-color: #0a0a0a;
+    @apply text-neutral-100;
+  }
+
+  /* Selection styling */
+  ::selection {
+    @apply bg-neutral-900 text-white;
+  }
+  .dark ::selection {
+    @apply bg-white text-neutral-900;
   }
 }
 
+/* ━━━ Components ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 @layer components {
+
+  /* ── Buttons ─────────────────────────────────────────────────────────────── */
   .btn-primary {
-    @apply bg-primary-600 hover:bg-primary-700 text-white font-medium py-2.5 px-5 rounded-lg transition-all duration-200 shadow-sm hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2;
+    @apply bg-neutral-900 hover:bg-black text-white text-sm font-medium
+           py-2 px-4 rounded-lg transition-all duration-150
+           disabled:opacity-40 disabled:cursor-not-allowed
+           focus:outline-none focus:ring-2 focus:ring-neutral-900/20 focus:ring-offset-1
+           active:scale-[0.98];
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
   }
-  
+  .btn-primary:hover {
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  }
+  .dark .btn-primary {
+    @apply bg-white hover:bg-neutral-100 text-neutral-900
+           focus:ring-white/20;
+  }
+
   .btn-secondary {
-    @apply bg-white hover:bg-gray-50 text-gray-700 font-medium py-2.5 px-5 rounded-lg transition-all duration-200 border border-gray-300 shadow-sm hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2;
+    @apply bg-transparent hover:bg-neutral-50 text-neutral-700 text-sm font-medium
+           py-2 px-4 rounded-lg transition-all duration-150
+           border border-neutral-200
+           disabled:opacity-40 disabled:cursor-not-allowed
+           focus:outline-none focus:ring-2 focus:ring-neutral-900/10 focus:ring-offset-1
+           active:scale-[0.98];
+  }
+  .dark .btn-secondary {
+    @apply text-neutral-300 focus:ring-white/10;
+    border-color: #262626;
+  }
+  .dark .btn-secondary:hover {
+    background-color: #1f1f1f;
   }
 
   .btn-danger {
-    @apply bg-red-600 hover:bg-red-700 text-white font-medium py-2.5 px-5 rounded-lg transition-all duration-200 shadow-sm hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2;
+    @apply bg-red-600 hover:bg-red-700 text-white text-sm font-medium
+           py-2 px-4 rounded-lg transition-all duration-150
+           disabled:opacity-40 disabled:cursor-not-allowed
+           focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:ring-offset-1
+           active:scale-[0.98];
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  }
+  .btn-danger:hover {
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  }
+  .dark .btn-danger {
+    @apply bg-red-500 hover:bg-red-600;
   }
 
+  /* ── Cards ───────────────────────────────────────────────────────────────── */
   .card {
-    @apply bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden;
+    @apply bg-white rounded-xl border border-neutral-100
+           transition-shadow duration-150;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  }
+  .dark .card {
+    background-color: #141414;
+    border-color: #262626;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.3);
   }
 
+  /* ── Inputs ──────────────────────────────────────────────────────────────── */
   .input {
-    @apply block w-full rounded-lg border border-gray-300 px-4 py-2.5 text-gray-900 placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 transition-all duration-200;
+    @apply block w-full rounded-lg border border-neutral-200 bg-transparent
+           px-3 py-2 text-sm text-neutral-900 placeholder-neutral-400
+           focus:border-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-900/5
+           transition-all duration-150;
+  }
+  .dark .input {
+    border-color: #262626;
+    @apply text-neutral-100 placeholder-neutral-500
+           focus:border-neutral-500 focus:ring-white/5;
   }
 
+  /* ── Badges ──────────────────────────────────────────────────────────────── */
   .badge {
-    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+    @apply inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium;
   }
 
   .badge-success {
-    @apply bg-green-100 text-green-800;
+    @apply bg-emerald-50 text-emerald-700 border border-emerald-100;
+  }
+  .dark .badge-success {
+    @apply bg-emerald-900/30 text-emerald-400 border-emerald-800/50;
   }
 
   .badge-warning {
-    @apply bg-yellow-100 text-yellow-800;
+    @apply bg-amber-50 text-amber-700 border border-amber-100;
+  }
+  .dark .badge-warning {
+    @apply bg-amber-900/30 text-amber-400 border-amber-800/50;
   }
 
   .badge-danger {
-    @apply bg-red-100 text-red-800;
+    @apply bg-red-50 text-red-700 border border-red-100;
+  }
+  .dark .badge-danger {
+    @apply bg-red-900/30 text-red-400 border-red-800/50;
   }
 
   .badge-info {
-    @apply bg-blue-100 text-blue-800;
+    @apply bg-blue-50 text-blue-700 border border-blue-100;
+  }
+  .dark .badge-info {
+    @apply bg-blue-900/30 text-blue-400 border-blue-800/50;
   }
 
   .badge-gray {
-    @apply bg-gray-100 text-gray-700;
+    @apply bg-neutral-50 text-neutral-600 border border-neutral-100;
+  }
+  .dark .badge-gray {
+    @apply bg-neutral-800/50 text-neutral-400 border-neutral-700/50;
   }
 }
 
-/* Custom scrollbar */
+/* ━━━ Scrollbar ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
+  background: #d4d4d4;
+  border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #a3a3a3;
 }
 
-/* Animations */
-.animate-in {
-  animation: slideUp 0.3s ease-out;
+.dark ::-webkit-scrollbar-thumb {
+  background: #404040;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #525252;
+}
+
+/* ━━━ Skeleton ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.skeleton {
+  background: linear-gradient(90deg, #f5f5f5 25%, #e5e5e5 50%, #f5f5f5 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+.dark .skeleton {
+  background: linear-gradient(90deg, #1a1a1a 25%, #262626 50%, #1a1a1a 75%);
+  background-size: 200% 100%;
 }
 
 @keyframes shimmer {
@@ -83,8 +192,27 @@
   100% { background-position: 200% 0; }
 }
 
-.skeleton {
-  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
+/* ━━━ Page transitions ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+.animate-in {
+  animation: slideUp 0.25s ease-out;
+}
+
+/* ━━━ Focus-visible ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+*:focus-visible {
+  outline: 2px solid rgba(0, 0, 0, 0.15);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.dark *:focus-visible {
+  outline-color: rgba(255, 255, 255, 0.2);
+}
+
+/* ━━━ Reduced motion ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

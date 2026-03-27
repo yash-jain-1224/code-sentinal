@@ -54,12 +54,12 @@ const PIE_COLORS = [
 function CustomTooltip({ active, payload, label }: any) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="bg-gray-900/95 backdrop-blur-sm text-white rounded-lg px-4 py-3 shadow-2xl border border-gray-700/50">
-      {label && <p className="text-xs text-gray-400 mb-1.5 font-medium">{label}</p>}
+    <div className="bg-neutral-900 dark:bg-neutral-800 text-white rounded-lg px-3.5 py-2.5 shadow-lg border border-neutral-700/50">
+      {label && <p className="text-xs text-neutral-400 mb-1 font-medium">{label}</p>}
       {payload.map((p: any, i: number) => (
         <div key={i} className="flex items-center gap-2 text-sm">
-          <span className="w-2 h-2 rounded-full" style={{ background: p.color || p.fill }} />
-          <span className="text-gray-300">{p.name}:</span>
+          <span className="w-1.5 h-1.5 rounded-full" style={{ background: p.color || p.fill }} />
+          <span className="text-neutral-300">{p.name}:</span>
           <span className="font-semibold">{typeof p.value === 'number' ? p.value.toLocaleString() : p.value}</span>
         </div>
       ))}
@@ -140,7 +140,7 @@ export function SecurityDistributionChart({ report }: { report: Report }) {
 
   if (total === 0) {
     return (
-      <div className="flex items-center justify-center h-[280px] text-gray-400 text-sm">
+      <div className="flex items-center justify-center h-[280px] text-neutral-400 dark:text-neutral-500 text-sm">
         <div className="text-center">
           <div className="text-4xl mb-2">🛡️</div>
           <p>No vulnerabilities detected</p>
@@ -177,7 +177,7 @@ export function SecurityDistributionChart({ report }: { report: Report }) {
             verticalAlign="bottom"
             iconType="circle"
             iconSize={8}
-            formatter={(v: string) => <span className="text-xs text-gray-600 ml-1">{v}</span>}
+            formatter={(v: string) => <span className="text-xs text-neutral-600 dark:text-neutral-400 ml-1">{v}</span>}
           />
         </PieChart>
       </ResponsiveContainer>
@@ -211,7 +211,7 @@ export function TechStackTreemap({ report }: { report: Report }) {
 
   if (data.length === 0) {
     return (
-      <div className="flex items-center justify-center h-[280px] text-gray-400 text-sm">
+      <div className="flex items-center justify-center h-[280px] text-neutral-400 dark:text-neutral-500 text-sm">
         No tech stack data
       </div>
     );
@@ -380,7 +380,7 @@ export function ComplexityHeatmap({ report }: { report: Report }) {
           <Tooltip content={<CustomTooltip />} />
           <Bar dataKey="positive" name="Positive" fill={PALETTE.green} radius={[0, 4, 4, 0]} maxBarSize={20} stackId="a" />
           <Bar dataKey="negative" name="Issues" fill={PALETTE.red} radius={[0, 4, 4, 0]} maxBarSize={20} stackId="a" />
-          <Legend iconType="circle" iconSize={8} formatter={(v: string) => <span className="text-xs text-gray-600 ml-1">{v}</span>} />
+          <Legend iconType="circle" iconSize={8} formatter={(v: string) => <span className="text-xs text-neutral-600 dark:text-neutral-400 ml-1">{v}</span>} />
         </BarChart>
       </ResponsiveContainer>
     </motion.div>

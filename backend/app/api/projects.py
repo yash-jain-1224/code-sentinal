@@ -137,6 +137,7 @@ async def get_dashboard_stats(
             func.avg(Project.code_quality_score),
             func.avg(Project.security_score),
             func.avg(Project.cloud_readiness_score),
+            func.avg(Project.performance_score),
         ).where(
             Project.owner_id == user.user_id,
             Project.status == ProjectStatus.COMPLETED.value,
@@ -153,6 +154,7 @@ async def get_dashboard_stats(
         avg_quality_score=round(avgs[0], 1) if avgs[0] else None,
         avg_security_score=round(avgs[1], 1) if avgs[1] else None,
         avg_cloud_readiness=round(avgs[2], 1) if avgs[2] else None,
+        avg_performance_score=round(avgs[3], 1) if avgs[3] else None,
     )
 
 

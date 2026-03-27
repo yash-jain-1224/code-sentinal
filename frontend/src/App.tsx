@@ -21,8 +21,11 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-4 border-primary-500 border-t-transparent" />
+      <div className="min-h-screen flex items-center justify-center bg-white dark:bg-dark">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-8 h-8 border-2 border-neutral-200 dark:border-neutral-700 border-t-neutral-900 dark:border-t-white rounded-full animate-spin" />
+          <span className="text-xs text-neutral-400">Loading…</span>
+        </div>
       </div>
     );
   }
@@ -50,11 +53,15 @@ export default function App() {
       <Toaster
         position="top-right"
         toastOptions={{
-          duration: 4000,
+          duration: 3000,
           style: {
-            background: '#1f2937',
-            color: '#f9fafb',
-            borderRadius: '0.75rem',
+            background: '#0a0a0a',
+            color: '#fafafa',
+            borderRadius: '8px',
+            fontSize: '13px',
+            padding: '10px 14px',
+            boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+            border: '1px solid #262626',
           },
         }}
       />

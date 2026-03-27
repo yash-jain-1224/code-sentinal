@@ -47,6 +47,7 @@ export interface Project {
   code_quality_score: number | null;
   security_score: number | null;
   cloud_readiness_score: number | null;
+  performance_score: number | null;
   error_message: string | null;
   created_at: string;
   updated_at: string;
@@ -366,6 +367,7 @@ export interface DashboardStats {
   avg_quality_score: number | null;
   avg_security_score: number | null;
   avg_cloud_readiness: number | null;
+  avg_performance_score: number | null;
 }
 
 // ========== Upload Types ==========

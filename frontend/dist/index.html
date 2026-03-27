@@ -1,12 +1,24 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="light">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/assets/application-icon-w2Y58TP0.png" />
+    <link rel="icon" type="image/svg+xml" href="/assets/ct-logo-yDqFAXU9.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
     <title>CT Insider</title>
-    <script type="module" crossorigin src="/assets/index-BuQRFDed.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-30WjiKwj.css">
+    <script>
+      // Restore theme from localStorage before first paint to prevent flash
+      (function() {
+        var t = localStorage.getItem('theme');
+        if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.replace('light', 'dark');
+        }
+      })();
+    </script>
+    <script type="module" crossorigin src="/assets/index-CV0V2q8W.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-NCXPExvw.css">
   </head>
   <body>
     <div id="root"></div>
