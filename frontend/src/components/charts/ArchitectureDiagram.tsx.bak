@@ -1,0 +1,845 @@
+/**
+ * ArchitectureDiagram — Interactive React Flow–based architecture diagrams.
+ * Three views: Current Infrastructure, Application Architecture, Network & Security.
+ * Infers topology from the analysis report data (tech_stack, cloud_readiness,
+ * security_findings, folder_structure) — no extra backend call needed.
+ */
+import { useCallback, useMemo, useState } from 'react';
+import {
+  ReactFlow,
+  Background,
+  Controls,
+  MiniMap,
+  useNodesState,
+  useEdgesState,
+  Panel,
+  BackgroundVariant,
+  type Node,
+  type Edge,
+  type NodeTypes,
+} from '@xyflow/react';
+import '@xyflow/react/dist/style.css';
+import { motion, AnimatePresence } from 'framer-motion';
+import type { Report } from '@/types';
+
+// ─── Icon SVGs (inline, cloud-provider style) ────────────
+
+const ICONS: Record<string, string> = {
+  // Azure
+  azure_app:      '🌐',
+  azure_db:       '🗄️',
+  azure_storage:  '📦',
+  azure_aks:      '☸️',
+  azure_function: '⚡',
+  azure_gateway:  '🚪',
+  azure_cdn:      '🌍',
+  azure_redis:    '⚡',
+  azure_bus:      '📨',
+  azure_vault:    '🔐',
+  azure_lb:       '⚖️',
+  // AWS
+  aws_ec2:        '🖥️',
+  aws_s3:         '🪣',
+  aws_rds:        '🗄️',
+  aws_lambda:     '⚡',
+  aws_elb:        '⚖️',
+  aws_vpc:        '🔒',
+  aws_sqs:        '📨',
+  // GCP
+  gcp_gke:        '☸️',
+  gcp_run:        '🏃',
+  gcp_sql:        '🗄️',
+  gcp_storage:    '📦',
+  // Generic
+  frontend:       '🖥️',
+  backend:        '⚙️',
+  api:            '🔌',
+  database:       '🗄️',
+  queue:          '📨',
+  cache:          '⚡',
+  auth:           '🔑',
+  cdn:            '🌍',
+  lb:             '⚖️',
+  container:      '📦',
+  firewall:       '🛡️',
+  waf:            '🛡️',
+  vpc:            '🔒',
+  subnet:         '🔲',
+  gateway:        '🚪',
+  monitor:        '📊',
+  ci_cd:          '🔄',
+  user:           '👤',
+  internet:       '🌐',
+  dns:            '🌐',
+  secret:         '🔐',
+  microservice:   '🧩',
+  event:          '📡',
+};
+
+const NODE_COLORS: Record<string, { bg: string; border: string; text: string; glow: string }> = {
+  user:        { bg: '#f0f9ff', border: '#38bdf8', text: '#0369a1', glow: '#7dd3fc' },
+  frontend:    { bg: '#eff6ff', border: '#3b82f6', text: '#1d4ed8', glow: '#93c5fd' },
+  backend:     { bg: '#f5f3ff', border: '#8b5cf6', text: '#6d28d9', glow: '#c4b5fd' },
+  api:         { bg: '#fff7ed', border: '#f97316', text: '#c2410c', glow: '#fdba74' },
+  database:    { bg: '#ecfdf5', border: '#10b981', text: '#065f46', glow: '#6ee7b7' },
+  queue:       { bg: '#fefce8', border: '#eab308', text: '#854d0e', glow: '#fde047' },
+  cache:       { bg: '#fff7ed', border: '#fb923c', text: '#9a3412', glow: '#fed7aa' },
+  auth:        { bg: '#fff1f2', border: '#f43f5e', text: '#9f1239', glow: '#fda4af' },
+  lb:          { bg: '#f0fdf4', border: '#22c55e', text: '#14532d', glow: '#86efac' },
+  cdn:         { bg: '#f0f9ff', border: '#06b6d4', text: '#155e75', glow: '#67e8f9' },
+  container:   { bg: '#eff6ff', border: '#6366f1', text: '#3730a3', glow: '#a5b4fc' },
+  firewall:    { bg: '#fef2f2', border: '#ef4444', text: '#991b1b', glow: '#fca5a5' },
+  vpc:         { bg: '#f9fafb', border: '#6b7280', text: '#1f2937', glow: '#d1d5db' },
+  gateway:     { bg: '#faf5ff', border: '#a855f7', text: '#6b21a8', glow: '#d8b4fe' },
+  monitor:     { bg: '#eff6ff', border: '#60a5fa', text: '#1e40af', glow: '#93c5fd' },
+  ci_cd:       { bg: '#f0fdf4', border: '#4ade80', text: '#166534', glow: '#86efac' },
+  internet:    { bg: '#f9fafb', border: '#9ca3af', text: '#374151', glow: '#e5e7eb' },
+  microservice:{ bg: '#faf5ff', border: '#c084fc', text: '#7e22ce', glow: '#e9d5ff' },
+  secret:      { bg: '#fef2f2', border: '#dc2626', text: '#7f1d1d', glow: '#fca5a5' },
+  event:       { bg: '#fefce8', border: '#ca8a04', text: '#713f12', glow: '#fef08a' },
+  subnet:      { bg: '#f0fdf4', border: '#86efac', text: '#166534', glow: '#bbf7d0' },
+};
+
+// ─── Custom Node ─────────────────────────────────────────
+
+interface ArchNodeData {
+  label: string;
+  icon: string;
+  type: string;
+  detail?: string;
+  badge?: string;
+  risk?: 'critical' | 'high' | 'medium' | 'low' | 'none';
+  [key: string]: unknown;
+}
+
+function ArchNode({ data, selected }: { data: ArchNodeData; selected: boolean }) {
+  const colors = NODE_COLORS[data.type] ?? NODE_COLORS.backend;
+  const riskBorderColor: Record<string, string> = {
+    critical: '#ef4444',
+    high: '#f97316',
+    medium: '#f59e0b',
+    low: '#10b981',
+    none: colors.border,
+  };
+  const borderColor = data.risk && data.risk !== 'none'
+    ? riskBorderColor[data.risk]
+    : selected ? '#6366f1' : colors.border;
+
+  return (
+    <div
+      style={{
+        background: colors.bg,
+        border: `2px solid ${borderColor}`,
+        boxShadow: selected
+          ? `0 0 0 3px ${colors.glow}, 0 4px 16px rgba(0,0,0,0.12)`
+          : `0 2px 8px rgba(0,0,0,0.07)`,
+        transition: 'all 0.2s',
+        minWidth: 120,
+        maxWidth: 160,
+      }}
+      className="rounded-xl px-3 py-2.5 text-center cursor-pointer"
+    >
+      <div className="text-2xl mb-1">{data.icon}</div>
+      <div style={{ color: colors.text }} className="text-xs font-bold leading-tight truncate">
+        {data.label}
+      </div>
+      {data.detail && (
+        <div className="text-[10px] text-gray-400 mt-0.5 leading-tight truncate">{data.detail}</div>
+      )}
+      {data.badge && (
+        <span className="inline-block mt-1 text-[9px] font-semibold px-1.5 py-0.5 rounded-full bg-red-100 text-red-700">
+          {data.badge}
+        </span>
+      )}
+      {data.risk && data.risk !== 'none' && (
+        <span className={`inline-block mt-1 text-[9px] font-semibold px-1.5 py-0.5 rounded-full ${
+          data.risk === 'critical' ? 'bg-red-100 text-red-700' :
+          data.risk === 'high'     ? 'bg-orange-100 text-orange-700' :
+          data.risk === 'medium'   ? 'bg-yellow-100 text-yellow-700' :
+          'bg-green-100 text-green-700'
+        }`}>
+          {data.risk}
+        </span>
+      )}
+    </div>
+  );
+}
+
+const NODE_TYPES: NodeTypes = {
+  arch: ArchNode as unknown as NodeTypes['arch'],
+};
+
+// ─── Report inference helpers ─────────────────────────────
+
+function detect(report: Report) {
+  const ts  = (report.tech_stack ?? {}) as Record<string, any>;
+  const cr  = (report.cloud_readiness ?? {}) as Record<string, any>;
+  const sec = (report.security_findings ?? {}) as Record<string, any>;
+  const fs  = (report.folder_structure ?? {}) as Record<string, any>;
+
+  const techStr  = JSON.stringify(ts).toLowerCase();
+  const crStr    = JSON.stringify(cr).toLowerCase();
+  const secStr   = JSON.stringify(sec).toLowerCase();
+  const allStr   = (techStr + crStr + secStr + JSON.stringify(fs).toLowerCase());
+
+  const has = (...kws: string[]) => kws.some(k => allStr.includes(k));
+
+  // Cloud provider
+  const isAzure = has('azure', 'microsoft', 'cosmos', 'servicebus', 'blob storage', 'app service');
+  const isAWS   = has('aws', 'amazon', 'ec2', 's3', 'lambda', 'rds', 'elasticache', 'sqs');
+  const isGCP   = has('gcp', 'google cloud', 'cloud run', 'gke', 'bigquery', 'cloud sql');
+  const cloud   = isAzure ? 'azure' : isAWS ? 'aws' : isGCP ? 'gcp' : 'generic';
+
+  // Languages / frameworks
+  const langs       = Object.keys((ts.languages ?? {})).map((l: string) => l.toLowerCase());
+  const frameworks  = ((ts.frameworks ?? []) as string[]).map(f => f.toLowerCase());
+  const allFW       = [...langs, ...frameworks].join(' ');
+
+  const hasFrontend = has('react', 'vue', 'angular', 'svelte', 'next', 'nuxt', 'html', 'css', 'typescript', 'javascript')
+    || ['react','vue','angular','next','svelte'].some(f => allFW.includes(f));
+  const hasBackend  = has('python', 'fastapi', 'flask', 'django', 'node', 'express', 'spring', 'rails', 'dotnet', '.net', 'java', 'go', 'rust', 'laravel')
+    || ['fastapi','flask','django','express','spring','rails'].some(f => allFW.includes(f));
+  const hasDB       = has('postgres', 'postgresql', 'mysql', 'sqlite', 'mongodb', 'cosmos', 'redis', 'elasticsearch', 'dynamodb', 'sql', 'database');
+  const hasQueue    = has('rabbitmq', 'kafka', 'servicebus', 'sqs', 'pubsub', 'celery', 'queue', 'message');
+  const hasCache    = has('redis', 'memcached', 'cache');
+  const hasDocker   = has('docker', 'container', 'dockerfile', 'k8s', 'kubernetes', 'aks', 'gke', 'eks');
+  const hasAuth     = has('jwt', 'oauth', 'msal', 'openid', 'auth0', 'keycloak', 'ldap', 'saml');
+  const hasCDN      = has('cdn', 'cloudfront', 'akamai', 'azure cdn', 'fastly');
+  const hasLB       = has('load balancer', 'nginx', 'haproxy', 'traefik', 'ingress', 'gateway');
+  const hasCICD     = has('github actions', 'azure devops', 'jenkins', 'gitlab ci', 'circleci', 'workflow');
+  const hasMonitor  = has('prometheus', 'grafana', 'applicationinsights', 'datadog', 'cloudwatch', 'monitoring', 'sentry');
+  const hasMicro    = has('microservice', 'service mesh', 'istio', 'envoy');
+  const hasWAF      = has('waf', 'web application firewall', 'ddos', 'frontdoor', 'cloudflare');
+  const hasVPN      = has('vpn', 'vnet', 'vpc', 'private endpoint', 'subnet', 'expressroute');
+
+  // Security risks from findings
+  const vulns = (sec.vulnerabilities ?? []) as any[];
+  const secrets = (sec.hardcoded_secrets ?? []) as any[];
+  const secRisks = {
+    hasHardcodedSecrets: secrets.length > 0,
+    hasCritical: vulns.some((v: any) => v.severity === 'critical'),
+    hasHigh: vulns.some((v: any) => v.severity === 'high'),
+    count: vulns.length,
+    secretCount: secrets.length,
+  };
+
+  // Architecture pattern
+  const arch = (ts.architecture_details?.pattern ?? ts.architecture_pattern ?? '') as string;
+  const isMicroservices = hasMicro || arch.toLowerCase().includes('microservice');
+  const isServerless    = has('serverless', 'function', 'lambda', 'azure function', 'cloud function');
+  const isContainerized = hasDocker;
+
+  return {
+    cloud, hasFrontend, hasBackend, hasDB, hasQueue, hasCache, hasDocker,
+    hasAuth, hasCDN, hasLB, hasCICD, hasMonitor, hasMicro: isMicroservices,
+    hasWAF, hasVPN, isServerless, isContainerized, secRisks, arch,
+    ts, cr, sec, allStr,
+  };
+}
+
+// ─── Layout helper ────────────────────────────────────────
+
+function pos(col: number, row: number, colW = 200, rowH = 150): { x: number; y: number } {
+  return { x: col * colW + 60, y: row * rowH + 40 };
+}
+
+function mkNode(
+  id: string,
+  label: string,
+  type: string,
+  position: { x: number; y: number },
+  opts: Partial<ArchNodeData> = {},
+): Node {
+  return {
+    id,
+    type: 'arch',
+    position,
+    data: { label, type, icon: ICONS[type] ?? ICONS.backend, ...opts },
+  };
+}
+
+function mkEdge(
+  id: string,
+  source: string,
+  target: string,
+  opts: Partial<Edge> & { label?: string; animated?: boolean; color?: string } = {},
+): Edge {
+  return {
+    id,
+    source,
+    target,
+    animated: opts.animated ?? false,
+    label: opts.label,
+    style: { stroke: opts.color ?? '#94a3b8', strokeWidth: 1.5 },
+    labelStyle: { fontSize: 10, fill: '#64748b' },
+    labelBgStyle: { fill: '#f8fafc', fillOpacity: 0.85 },
+    type: 'smoothstep',
+    ...opts,
+  };
+}
+
+// ─────────────────────────────────────────────────────────
+// VIEW 1: Current Infrastructure
+// ─────────────────────────────────────────────────────────
+
+function buildInfraGraph(report: Report): { nodes: Node[]; edges: Edge[] } {
+  const d = detect(report);
+  const nodes: Node[] = [];
+  const edges: Edge[] = [];
+
+  const cloudLabel: Record<string, string> = {
+    azure: 'Azure Cloud',
+    aws:   'AWS Cloud',
+    gcp:   'Google Cloud',
+    generic: 'Cloud / On-Prem',
+  };
+
+  // Internet + DNS
+  nodes.push(mkNode('internet', 'Internet', 'internet', pos(2, 0)));
+
+  // CDN / WAF layer
+  if (d.hasWAF) {
+    nodes.push(mkNode('waf', 'WAF / DDoS', 'firewall', pos(2, 1), { detail: d.cloud === 'azure' ? 'Azure Front Door' : 'WAF' }));
+    edges.push(mkEdge('e-internet-waf', 'internet', 'waf', { animated: true, color: '#ef4444' }));
+  }
+
+  const lastTop = d.hasWAF ? 'waf' : 'internet';
+
+  if (d.hasCDN) {
+    nodes.push(mkNode('cdn', 'CDN', 'cdn', pos(1, 2), { detail: d.cloud === 'azure' ? 'Azure CDN' : d.cloud === 'aws' ? 'CloudFront' : 'CDN' }));
+    edges.push(mkEdge('e-top-cdn', lastTop, 'cdn', { color: '#06b6d4' }));
+  }
+
+  // Load Balancer
+  if (d.hasLB) {
+    nodes.push(mkNode('lb', 'Load Balancer', 'lb', pos(2, 2), { detail: d.cloud === 'azure' ? 'Azure App Gateway' : d.cloud === 'aws' ? 'ALB' : 'Load Balancer' }));
+    edges.push(mkEdge('e-top-lb', lastTop, 'lb', { color: '#22c55e' }));
+  }
+
+  const computeRow = 3;
+
+  // Hosting / Compute layer
+  if (d.isContainerized) {
+    const containerLabel = d.cloud === 'azure' ? 'Azure Container Apps' : d.cloud === 'aws' ? 'ECS / EKS' : d.cloud === 'gcp' ? 'GKE' : 'Containers';
+    nodes.push(mkNode('container', containerLabel, 'container', pos(1, computeRow), { detail: 'Docker / K8s', icon: '☸️' }));
+    const src = d.hasLB ? 'lb' : lastTop;
+    edges.push(mkEdge('e-lb-container', src, 'container', { animated: true, color: '#6366f1' }));
+  }
+
+  if (d.hasFrontend && !d.isContainerized) {
+    const feLabel = d.cloud === 'azure' ? 'Static Web App' : d.cloud === 'aws' ? 'S3 + CloudFront' : 'Frontend Hosting';
+    nodes.push(mkNode('fe_host', feLabel, 'frontend', pos(0, computeRow), { icon: '🌐' }));
+    const src = d.hasCDN ? 'cdn' : d.hasLB ? 'lb' : lastTop;
+    edges.push(mkEdge('e-cdn-fe', src, 'fe_host', { color: '#3b82f6' }));
+  }
+
+  if (d.isServerless) {
+    const fnLabel = d.cloud === 'azure' ? 'Azure Functions' : d.cloud === 'aws' ? 'Lambda' : 'Cloud Functions';
+    nodes.push(mkNode('serverless', fnLabel, 'azure_function', pos(3, computeRow), { detail: 'Serverless' }));
+    const src = d.hasLB ? 'lb' : lastTop;
+    edges.push(mkEdge('e-lb-fn', src, 'serverless', { animated: true, color: '#f59e0b' }));
+  }
+
+  if (d.hasBackend && !d.isContainerized && !d.isServerless) {
+    const beLabel = d.cloud === 'azure' ? 'App Service' : d.cloud === 'aws' ? 'EC2 / Elastic Beanstalk' : 'Compute';
+    nodes.push(mkNode('be_host', beLabel, 'backend', pos(2, computeRow), { icon: '⚙️' }));
+    const src = d.hasLB ? 'lb' : lastTop;
+    edges.push(mkEdge('e-lb-be', src, 'be_host', { animated: true, color: '#8b5cf6' }));
+  }
+
+  // Data layer
+  const dataRow = computeRow + 1;
+  const computeSrc = d.isContainerized ? 'container' : d.hasBackend ? 'be_host' : 'serverless';
+
+  if (d.hasDB) {
+    const dbLabel = d.allStr.includes('postgres') ? 'PostgreSQL' : d.allStr.includes('mysql') ? 'MySQL' : d.allStr.includes('cosmos') ? 'Cosmos DB' : d.allStr.includes('mongo') ? 'MongoDB' : d.cloud === 'aws' ? 'RDS' : 'Database';
+    nodes.push(mkNode('db', dbLabel, 'database', pos(1, dataRow)));
+    if (nodes.find(n => n.id === computeSrc)) {
+      edges.push(mkEdge('e-be-db', computeSrc, 'db', { color: '#10b981', label: 'SQL/ORM' }));
+    }
+  }
+
+  if (d.hasCache) {
+    const cacheLabel = d.cloud === 'azure' ? 'Azure Cache for Redis' : 'Redis Cache';
+    nodes.push(mkNode('cache', cacheLabel, 'cache', pos(2, dataRow)));
+    if (nodes.find(n => n.id === computeSrc)) {
+      edges.push(mkEdge('e-be-cache', computeSrc, 'cache', { color: '#fb923c', label: 'cache' }));
+    }
+  }
+
+  if (d.hasQueue) {
+    const qLabel = d.allStr.includes('servicebus') ? 'Service Bus' : d.allStr.includes('kafka') ? 'Kafka' : d.allStr.includes('sqs') ? 'SQS' : 'Message Queue';
+    nodes.push(mkNode('queue', qLabel, 'queue', pos(3, dataRow)));
+    if (nodes.find(n => n.id === computeSrc)) {
+      edges.push(mkEdge('e-be-queue', computeSrc, 'queue', { animated: true, color: '#eab308', label: 'async' }));
+    }
+  }
+
+  // Supporting services row
+  const supportRow = dataRow + 1;
+
+  if (d.hasCICD) {
+    nodes.push(mkNode('cicd', 'CI/CD Pipeline', 'ci_cd', pos(0, supportRow), { detail: d.allStr.includes('github') ? 'GitHub Actions' : d.allStr.includes('devops') ? 'Azure DevOps' : 'CI/CD' }));
+    if (nodes.find(n => n.id === computeSrc)) {
+      edges.push(mkEdge('e-cicd-be', 'cicd', computeSrc, { color: '#4ade80', label: 'deploy' }));
+    }
+  }
+
+  if (d.hasMonitor) {
+    const monLabel = d.cloud === 'azure' ? 'Azure Monitor' : d.cloud === 'aws' ? 'CloudWatch' : 'Monitoring';
+    nodes.push(mkNode('monitor', monLabel, 'monitor', pos(4, computeRow), { detail: 'Logs / Metrics' }));
+    if (nodes.find(n => n.id === computeSrc)) {
+      edges.push(mkEdge('e-be-monitor', computeSrc, 'monitor', { color: '#60a5fa', label: 'telemetry' }));
+    }
+  }
+
+  if (d.hasAuth) {
+    const authLabel = d.allStr.includes('msal') || d.allStr.includes('azure ad') ? 'Azure AD / Entra' : d.allStr.includes('auth0') ? 'Auth0' : 'Identity Provider';
+    nodes.push(mkNode('auth', authLabel, 'auth', pos(4, dataRow), { detail: 'OAuth2 / JWT' }));
+    if (nodes.find(n => n.id === computeSrc)) {
+      edges.push(mkEdge('e-be-auth', computeSrc, 'auth', { color: '#f43f5e', label: 'auth' }));
+    }
+  }
+
+  return { nodes, edges };
+}
+
+// ─────────────────────────────────────────────────────────
+// VIEW 2: Application Architecture
+// ─────────────────────────────────────────────────────────
+
+function buildAppGraph(report: Report): { nodes: Node[]; edges: Edge[] } {
+  const d = detect(report);
+  const nodes: Node[] = [];
+  const edges: Edge[] = [];
+
+  // Client
+  nodes.push(mkNode('user', 'User / Browser', 'user', pos(2, 0)));
+
+  // Frontend layer
+  if (d.hasFrontend) {
+    const ts = (report.tech_stack ?? {}) as Record<string, any>;
+    const fws = ((ts.frameworks ?? []) as string[]).map(f => f.toLowerCase());
+    const feLabel = fws.find(f => ['react','vue','angular','next','svelte','nuxt'].includes(f))
+      ? fws.find(f => ['react','vue','angular','next','svelte','nuxt'].includes(f))!.charAt(0).toUpperCase() + fws.find(f => ['react','vue','angular','next','svelte','nuxt'].includes(f))!.slice(1) + ' App'
+      : 'Frontend App';
+    nodes.push(mkNode('fe', feLabel, 'frontend', pos(2, 1)));
+    edges.push(mkEdge('e-user-fe', 'user', 'fe', { animated: true, color: '#3b82f6', label: 'HTTPS' }));
+  }
+
+  // API Gateway
+  if (d.hasLB || d.hasFrontend) {
+    nodes.push(mkNode('api_gw', 'API Gateway', 'gateway', pos(2, 2)));
+    edges.push(mkEdge('e-fe-gw', d.hasFrontend ? 'fe' : 'user', 'api_gw', { animated: true, color: '#a855f7', label: 'REST/WS' }));
+  }
+
+  const gwSrc = nodes.find(n => n.id === 'api_gw') ? 'api_gw' : d.hasFrontend ? 'fe' : 'user';
+
+  // Microservices or monolith
+  if (d.hasMicro) {
+    const services = ['Auth Service', 'User Service', 'Core API', 'Worker Service'];
+    services.forEach((svc, i) => {
+      const id = `svc_${i}`;
+      nodes.push(mkNode(id, svc, 'microservice', pos(i, 3)));
+      edges.push(mkEdge(`e-gw-${id}`, gwSrc, id, { color: '#c084fc', label: 'HTTP' }));
+    });
+    // Service-to-service
+    edges.push(mkEdge('e-svc01', 'svc_0', 'svc_1', { color: '#e9d5ff', label: 'RPC' }));
+    edges.push(mkEdge('e-svc12', 'svc_2', 'svc_3', { animated: true, color: '#e9d5ff', label: 'queue' }));
+  } else if (d.isServerless) {
+    nodes.push(mkNode('fn1', 'Handler Functions', 'azure_function', pos(1, 3)));
+    nodes.push(mkNode('fn2', 'Background Jobs', 'azure_function', pos(3, 3)));
+    edges.push(mkEdge('e-gw-fn1', gwSrc, 'fn1', { animated: true, color: '#f59e0b' }));
+    edges.push(mkEdge('e-gw-fn2', gwSrc, 'fn2', { animated: true, color: '#f59e0b', label: 'async trigger' }));
+  } else {
+    // Monolith / layered
+    nodes.push(mkNode('be', 'Backend API', 'backend', pos(2, 3)));
+    edges.push(mkEdge('e-gw-be', gwSrc, 'be', { animated: true, color: '#8b5cf6', label: 'REST' }));
+
+    if (d.hasBackend) {
+      nodes.push(mkNode('be_logic', 'Business Logic', 'backend', pos(1, 4)));
+      nodes.push(mkNode('be_model', 'Data Layer / ORM', 'backend', pos(3, 4)));
+      edges.push(mkEdge('e-be-logic', 'be', 'be_logic', { color: '#c4b5fd' }));
+      edges.push(mkEdge('e-be-model', 'be', 'be_model', { color: '#c4b5fd' }));
+    }
+  }
+
+  // Data stores
+  const dataRow = d.hasMicro ? 4 : 5;
+  const dataSrc  = d.hasMicro ? 'svc_2' : d.isServerless ? 'fn1' : nodes.find(n => n.id === 'be_model') ? 'be_model' : 'be';
+
+  if (d.hasDB) {
+    nodes.push(mkNode('db', 'Database', 'database', pos(1, dataRow)));
+    edges.push(mkEdge('e-app-db', dataSrc, 'db', { color: '#10b981', label: 'query' }));
+  }
+  if (d.hasCache) {
+    nodes.push(mkNode('cache', 'Cache', 'cache', pos(3, dataRow)));
+    edges.push(mkEdge('e-app-cache', dataSrc, 'cache', { color: '#fb923c', label: 'read/write' }));
+  }
+  if (d.hasQueue) {
+    nodes.push(mkNode('queue', 'Message Queue', 'queue', pos(2, dataRow)));
+    const qSrc = d.isServerless ? 'fn2' : dataSrc;
+    edges.push(mkEdge('e-app-queue', qSrc, 'queue', { animated: true, color: '#eab308', label: 'publish' }));
+  }
+
+  // Auth
+  if (d.hasAuth) {
+    nodes.push(mkNode('auth', 'Auth Provider', 'auth', pos(4, 2)));
+    edges.push(mkEdge('e-fe-auth', d.hasFrontend ? 'fe' : 'user', 'auth', { color: '#f43f5e', label: 'login' }));
+    if (nodes.find(n => n.id === 'api_gw')) {
+      edges.push(mkEdge('e-gw-auth', 'api_gw', 'auth', { color: '#fda4af', label: 'validate token' }));
+    }
+  }
+
+  // External integrations
+  if (d.hasCICD) {
+    nodes.push(mkNode('cicd', 'CI/CD', 'ci_cd', pos(0, dataRow)));
+    edges.push(mkEdge('e-cicd', 'cicd', nodes.find(n => n.id === 'be') ? 'be' : d.hasMicro ? 'svc_0' : 'fn1', { color: '#4ade80', label: 'deploy' }));
+  }
+
+  return { nodes, edges };
+}
+
+// ─────────────────────────────────────────────────────────
+// VIEW 3: Network & Security Architecture
+// ─────────────────────────────────────────────────────────
+
+function buildSecurityGraph(report: Report): { nodes: Node[]; edges: Edge[] } {
+  const d = detect(report);
+  const nodes: Node[] = [];
+  const edges: Edge[] = [];
+  const { secRisks } = d;
+
+  // Internet zone
+  nodes.push(mkNode('internet', 'Internet / Public', 'internet', pos(2, 0)));
+
+  // DMZ layer
+  nodes.push(mkNode('dns', 'DNS / Domain', 'dns', pos(1, 0)));
+  if (d.hasWAF) {
+    nodes.push(mkNode('waf', 'WAF', 'firewall', pos(2, 1), { detail: 'DDoS Protection', risk: secRisks.hasCritical ? 'high' : 'none' }));
+    edges.push(mkEdge('e-inet-waf', 'internet', 'waf', { color: '#ef4444', label: 'filtered' }));
+  }
+
+  // Network perimeter
+  if (d.hasVPN) {
+    nodes.push(mkNode('vpc', d.cloud === 'azure' ? 'VNet / Subnet' : 'VPC', 'vpc', pos(0, 2), { detail: 'Private Network' }));
+    edges.push(mkEdge('e-waf-vpc', d.hasWAF ? 'waf' : 'internet', 'vpc', { color: '#6b7280', label: 'private' }));
+    nodes.push(mkNode('vpn_gw', 'VPN / Gateway', 'gateway', pos(1, 2)));
+    edges.push(mkEdge('e-vpc-gw', 'vpc', 'vpn_gw', { color: '#a855f7' }));
+  }
+
+  // Auth layer
+  if (d.hasAuth) {
+    const authLabel = d.allStr.includes('azure ad') || d.allStr.includes('msal') || d.allStr.includes('entra')
+      ? 'Azure AD / Entra ID' : d.allStr.includes('auth0') ? 'Auth0' : d.allStr.includes('keycloak') ? 'Keycloak' : 'Identity Provider';
+    const authMechs = [
+      d.allStr.includes('oauth') ? 'OAuth 2.0' : null,
+      d.allStr.includes('jwt')   ? 'JWT' : null,
+      d.allStr.includes('saml')  ? 'SAML' : null,
+      d.allStr.includes('msal')  ? 'MSAL' : null,
+    ].filter(Boolean).join(' · ');
+    nodes.push(mkNode('auth', authLabel, 'auth', pos(4, 2), { detail: authMechs || 'OAuth2 / JWT', risk: 'none' }));
+    edges.push(mkEdge('e-inet-auth', 'internet', 'auth', { animated: true, color: '#f43f5e', label: 'login redirect' }));
+  }
+
+  // Application zone
+  const appSrc = d.hasVPN ? 'vpn_gw' : d.hasWAF ? 'waf' : 'internet';
+  nodes.push(mkNode('app_zone', 'Application Zone', 'container', pos(2, 2), { detail: 'Protected Layer' }));
+  edges.push(mkEdge('e-dmz-app', appSrc, 'app_zone', { animated: true, color: '#6366f1', label: 'TLS 1.2+' }));
+  if (d.hasAuth) {
+    edges.push(mkEdge('e-auth-app', 'auth', 'app_zone', { color: '#fda4af', label: 'token' }));
+  }
+
+  // Data protection
+  const dataRow = 3;
+  if (d.hasDB) {
+    const dbLabel = d.allStr.includes('postgres') ? 'PostgreSQL' : d.allStr.includes('cosmos') ? 'Cosmos DB' : 'Database';
+    nodes.push(mkNode('db', dbLabel, 'database', pos(1, dataRow), {
+      detail: 'Encrypted at rest',
+      risk: secRisks.hasCritical ? 'high' : 'none',
+    }));
+    edges.push(mkEdge('e-app-db', 'app_zone', 'db', { color: '#10b981', label: 'encrypted' }));
+  }
+
+  // Secrets management
+  nodes.push(mkNode('secrets', 'Secrets Manager', 'secret', pos(3, dataRow), {
+    detail: d.cloud === 'azure' ? 'Azure Key Vault' : d.cloud === 'aws' ? 'AWS Secrets Manager' : 'Vault',
+    risk: secRisks.hasHardcodedSecrets ? 'critical' : 'none',
+    badge: secRisks.hasHardcodedSecrets ? `⚠️ ${secRisks.secretCount} exposed` : undefined,
+  }));
+  edges.push(mkEdge('e-app-secrets', 'app_zone', 'secrets', { color: '#dc2626', label: 'read secrets' }));
+
+  // Firewall / NSG
+  nodes.push(mkNode('nsg', 'Firewall / NSG', 'firewall', pos(0, 3), {
+    detail: d.cloud === 'azure' ? 'NSG + Azure Firewall' : d.cloud === 'aws' ? 'Security Groups + NACL' : 'Firewall Rules',
+  }));
+  edges.push(mkEdge('e-vpc-nsg', d.hasVPN ? 'vpc' : 'app_zone', 'nsg', { color: '#ef4444', label: 'rules' }));
+
+  // Encryption layer
+  nodes.push(mkNode('enc', 'TLS / Encryption', 'secret', pos(2, 4), { detail: 'In-transit & at-rest' }));
+  edges.push(mkEdge('e-app-enc', 'app_zone', 'enc', { color: '#dc2626', label: 'enforce' }));
+
+  // Security risks discovered
+  if (secRisks.count > 0) {
+    nodes.push(mkNode('vuln', `${secRisks.count} Vulnerabilities`, 'firewall', pos(4, 3), {
+      detail: `${secRisks.hasCritical ? 'Critical!' : 'Review required'}`,
+      risk: secRisks.hasCritical ? 'critical' : secRisks.hasHigh ? 'high' : 'medium',
+      badge: secRisks.hasCritical ? 'CRITICAL' : 'ACTION NEEDED',
+    }));
+    edges.push(mkEdge('e-app-vuln', 'app_zone', 'vuln', { color: '#ef4444', label: 'exposed to' }));
+  }
+
+  // Monitoring
+  if (d.hasMonitor) {
+    nodes.push(mkNode('siem', 'SIEM / Monitor', 'monitor', pos(4, 4), { detail: 'Audit logs, alerts' }));
+    edges.push(mkEdge('e-app-siem', 'app_zone', 'siem', { color: '#60a5fa', label: 'logs' }));
+  }
+
+  return { nodes, edges };
+}
+
+// ─────────────────────────────────────────────────────────
+// Detail Panel (click a node)
+// ─────────────────────────────────────────────────────────
+
+interface NodeDetail {
+  id: string;
+  data: ArchNodeData;
+}
+
+function NodeDetailPanel({ node, onClose }: { node: NodeDetail; onClose: () => void }) {
+  const colors = NODE_COLORS[node.data.type] ?? NODE_COLORS.backend;
+  return (
+    <AnimatePresence>
+      <motion.div
+        initial={{ opacity: 0, x: 24 }}
+        animate={{ opacity: 1, x: 0 }}
+        exit={{ opacity: 0, x: 24 }}
+        className="absolute top-4 right-4 w-64 rounded-2xl shadow-2xl border z-50 overflow-hidden"
+        style={{ background: colors.bg, borderColor: colors.border }}
+      >
+        <div className="flex items-center justify-between px-4 py-3 border-b"
+          style={{ borderColor: colors.border }}>
+          <div className="flex items-center gap-2">
+            <span className="text-xl">{node.data.icon}</span>
+            <span className="font-bold text-sm" style={{ color: colors.text }}>{node.data.label}</span>
+          </div>
+          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 text-lg leading-none">×</button>
+        </div>
+        <div className="px-4 py-3 space-y-2">
+          <div>
+            <span className="text-[10px] text-gray-400 uppercase tracking-wider">Type</span>
+            <p className="text-xs font-semibold text-gray-700 capitalize">{node.data.type.replace(/_/g, ' ')}</p>
+          </div>
+          {node.data.detail && (
+            <div>
+              <span className="text-[10px] text-gray-400 uppercase tracking-wider">Detail</span>
+              <p className="text-xs text-gray-700">{node.data.detail}</p>
+            </div>
+          )}
+          {node.data.risk && node.data.risk !== 'none' && (
+            <div>
+              <span className="text-[10px] text-gray-400 uppercase tracking-wider">Risk Level</span>
+              <p className={`text-xs font-bold ${
+                node.data.risk === 'critical' ? 'text-red-600' :
+                node.data.risk === 'high'     ? 'text-orange-600' :
+                node.data.risk === 'medium'   ? 'text-yellow-600' : 'text-green-600'
+              }`}>{node.data.risk?.toUpperCase()}</p>
+            </div>
+          )}
+          {node.data.badge && (
+            <div className="bg-red-50 border border-red-200 rounded-lg px-2 py-1.5">
+              <p className="text-xs font-semibold text-red-700">{node.data.badge}</p>
+            </div>
+          )}
+        </div>
+      </motion.div>
+    </AnimatePresence>
+  );
+}
+
+// ─────────────────────────────────────────────────────────
+// Legend
+// ─────────────────────────────────────────────────────────
+
+function Legend({ view }: { view: string }) {
+  const items = view === 'security' ? [
+    { color: '#ef4444', label: 'Critical Risk' },
+    { color: '#f97316', label: 'High Risk' },
+    { color: '#10b981', label: 'Secure / OK' },
+    { color: '#6366f1', label: 'App Zone' },
+    { color: '#dc2626', label: 'Secrets / Encryption' },
+  ] : view === 'app' ? [
+    { color: '#3b82f6', label: 'Frontend' },
+    { color: '#8b5cf6', label: 'Backend / API' },
+    { color: '#10b981', label: 'Database' },
+    { color: '#f59e0b', label: 'Functions' },
+    { color: '#eab308', label: 'Queue / Async' },
+  ] : [
+    { color: '#6366f1', label: 'Containers' },
+    { color: '#10b981', label: 'Database / Storage' },
+    { color: '#22c55e', label: 'Load Balancer' },
+    { color: '#4ade80', label: 'CI/CD' },
+    { color: '#f43f5e', label: 'Identity / Auth' },
+  ];
+
+  return (
+    <div className="flex flex-wrap gap-2 mt-3">
+      {items.map(item => (
+        <div key={item.label} className="flex items-center gap-1.5 text-xs text-gray-600">
+          <div className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: item.color }} />
+          {item.label}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────
+// Diagram canvas
+// ─────────────────────────────────────────────────────────
+
+function DiagramCanvas({ report, view }: { report: Report; view: 'infra' | 'app' | 'security' }) {
+  const builders = { infra: buildInfraGraph, app: buildAppGraph, security: buildSecurityGraph };
+  const { nodes: initNodes, edges: initEdges } = useMemo(() => builders[view](report), [report, view]);
+
+  const [nodes, , onNodesChange] = useNodesState(initNodes);
+  const [edges, , onEdgesChange] = useEdgesState(initEdges);
+  const [selectedNode, setSelectedNode] = useState<NodeDetail | null>(null);
+
+  const onNodeClick = useCallback((_: React.MouseEvent, node: Node) => {
+    setSelectedNode({ id: node.id, data: node.data as ArchNodeData });
+  }, []);
+
+  return (
+    <div className="relative rounded-xl overflow-hidden border border-gray-200" style={{ height: 520 }}>
+      <ReactFlow
+        nodes={nodes}
+        edges={edges}
+        onNodesChange={onNodesChange}
+        onEdgesChange={onEdgesChange}
+        onNodeClick={onNodeClick}
+        onPaneClick={() => setSelectedNode(null)}
+        nodeTypes={NODE_TYPES}
+        fitView
+        fitViewOptions={{ padding: 0.2 }}
+        minZoom={0.3}
+        maxZoom={2}
+        attributionPosition="bottom-right"
+      >
+        <Background variant={BackgroundVariant.Dots} gap={20} size={1} color="#e2e8f0" />
+        <Controls className="!border-gray-200 !shadow-md" />
+        <MiniMap
+          nodeColor={(n) => {
+            const t = (n.data as ArchNodeData)?.type ?? 'other';
+            return (NODE_COLORS[t]?.border ?? '#94a3b8');
+          }}
+          className="!border-gray-200 !shadow-md !rounded-lg"
+          maskColor="rgba(241,245,249,0.7)"
+        />
+        <Panel position="top-left">
+          <div className="bg-white/90 backdrop-blur-sm border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-500 shadow-sm">
+            🖱️ Drag nodes · Scroll to zoom · Click for details
+          </div>
+        </Panel>
+      </ReactFlow>
+      {selectedNode && (
+        <NodeDetailPanel node={selectedNode} onClose={() => setSelectedNode(null)} />
+      )}
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────
+// Main export: ArchitectureDiagram
+// ─────────────────────────────────────────────────────────
+
+const VIEW_TABS = [
+  { id: 'infra',    label: 'Current Infrastructure',    icon: '🏗️', desc: 'Hosting, compute, storage, and supporting services inferred from your codebase.' },
+  { id: 'app',      label: 'Application Architecture',  icon: '🧩', desc: 'Frontend, backend, APIs, microservices, and data layer relationships.' },
+  { id: 'security', label: 'Network & Security',        icon: '🔒', desc: 'Authentication, firewalls, encryption, VPN, and identified security gaps.' },
+] as const;
+
+type ViewId = typeof VIEW_TABS[number]['id'];
+
+export default function ArchitectureDiagram({ report }: { report: Report }) {
+  const [view, setView] = useState<ViewId>('infra');
+  const current = VIEW_TABS.find(t => t.id === view)!;
+  const d = useMemo(() => detect(report), [report]);
+  const cloudBadge: Record<string, string> = { azure: '☁️ Azure', aws: '🟧 AWS', gcp: '🔵 GCP', generic: '☁️ Cloud' };
+
+  return (
+    <div className="space-y-4">
+      {/* Header */}
+      <div className="flex items-start justify-between gap-4 flex-wrap">
+        <div>
+          <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
+            🏛️ Architecture Diagrams
+            <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-100">
+              {cloudBadge[d.cloud] ?? '☁️ Cloud'} · Auto-generated
+            </span>
+          </h2>
+          <p className="text-sm text-gray-500 mt-0.5">
+            Interactive diagrams inferred from your uploaded codebase and analysis.
+          </p>
+        </div>
+      </div>
+
+      {/* View tabs */}
+      <div className="flex gap-2 flex-wrap">
+        {VIEW_TABS.map(tab => (
+          <button
+            key={tab.id}
+            onClick={() => setView(tab.id)}
+            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium transition-all border ${
+              view === tab.id
+                ? 'bg-primary-600 text-white border-primary-600 shadow-md shadow-primary-100'
+                : 'bg-white text-gray-600 border-gray-200 hover:border-primary-300 hover:text-primary-700'
+            }`}
+          >
+            <span>{tab.icon}</span>
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Description */}
+      <p className="text-sm text-gray-500 bg-gray-50 rounded-lg px-3 py-2 border border-gray-100">
+        {current.desc}
+      </p>
+
+      {/* Diagram */}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={view}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.2 }}
+        >
+          <DiagramCanvas report={report} view={view} />
+        </motion.div>
+      </AnimatePresence>
+
+      {/* Legend */}
+      <Legend view={view} />
+
+      {/* Security callout */}
+      {view === 'security' && d.secRisks.count > 0 && (
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          className={`rounded-xl border p-4 ${d.secRisks.hasCritical ? 'bg-red-50 border-red-200' : 'bg-amber-50 border-amber-200'}`}
+        >
+          <p className={`text-sm font-semibold mb-1 ${d.secRisks.hasCritical ? 'text-red-700' : 'text-amber-700'}`}>
+            {d.secRisks.hasCritical ? '🚨 Critical vulnerabilities detected' : '⚠️ Security issues found'}
+          </p>
+          <ul className="text-xs space-y-0.5 text-gray-600">
+            {d.secRisks.count > 0 && <li>• {d.secRisks.count} vulnerabilities identified in codebase</li>}
+            {d.secRisks.hasHardcodedSecrets && <li>• {d.secRisks.secretCount} hardcoded secret(s) detected — shown in red on the diagram</li>}
+          </ul>
+        </motion.div>
+      )}
+    </div>
+  );
+}

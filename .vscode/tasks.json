@@ -1,0 +1,71 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Deploy to Azure (Yash-RG)",
+			"type": "shell",
+			"command": "bash deploy.sh",
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		},
+		{
+			"label": "Backend: Install Deps",
+			"type": "shell",
+			"command": "cd backend && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt",
+			"group": "build",
+			"presentation": { "reveal": "always", "panel": "new" },
+			"problemMatcher": []
+		},
+		{
+			"label": "Backend: Run (port 8000)",
+			"type": "shell",
+			"command": "cd backend && .venv/bin/uvicorn app.main:app --reload --host 0.0.0.0 --port 8000",
+			"isBackground": true,
+			"presentation": { "reveal": "always", "panel": "dedicated", "group": "fullstack" },
+			"problemMatcher": [
+				{
+					"pattern": { "regexp": "^$" },
+					"background": {
+						"activeOnStart": true,
+						"beginsPattern": "Started reloader process",
+						"endsPattern": "Application startup complete"
+					}
+				}
+			]
+		},
+		{
+			"label": "Frontend: Install Deps",
+			"type": "shell",
+			"command": "cd frontend && npm install",
+			"group": "build",
+			"presentation": { "reveal": "always", "panel": "new" },
+			"problemMatcher": []
+		},
+		{
+			"label": "Frontend: Run (port 5173)",
+			"type": "shell",
+			"command": "cd frontend && npm run dev",
+			"isBackground": true,
+			"presentation": { "reveal": "always", "panel": "dedicated", "group": "fullstack" },
+			"problemMatcher": [
+				{
+					"pattern": { "regexp": "^$" },
+					"background": {
+						"activeOnStart": true,
+						"beginsPattern": "VITE",
+						"endsPattern": "ready in"
+					}
+				}
+			]
+		},
+		{
+			"label": "Run Full Stack (BE + FE)",
+			"dependsOn": ["Backend: Run (port 8000)", "Frontend: Run (port 5173)"],
+			"dependsOrder": "parallel",
+			"group": { "kind": "test", "isDefault": true },
+			"presentation": { "reveal": "always" },
+			"problemMatcher": []
+		}
+	]
+}
