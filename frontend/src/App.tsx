@@ -1,7 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 import { useEffect, useRef } from 'react';
-import { useAuthStore } from '@/store';
+import { useAuthStore, useThemeStore } from '@/store';
 import Layout from '@/components/Layout';
 import LoginPage from '@/pages/LoginPage';
 import DashboardPage from '@/pages/DashboardPage';
@@ -36,6 +36,7 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 
 export default function App() {
   const loadUser = useAuthStore((s) => s.loadUser);
+  const theme = useThemeStore((s) => s.theme);
   // Guard against StrictMode double-invoke — only call loadUser once
   const loaded = useRef(false);
 
@@ -52,9 +53,11 @@ export default function App() {
         toastOptions={{
           duration: 4000,
           style: {
-            background: '#1f2937',
-            color: '#f9fafb',
-            borderRadius: '0.75rem',
+            background: theme === 'dark' ? '#1a1a1a' : '#171717',
+            color: theme === 'dark' ? '#fafafa' : '#fafafa',
+            borderRadius: '8px',
+            fontSize: '0.8125rem',
+            border: theme === 'dark' ? '1px solid #262626' : 'none',
           },
         }}
       />

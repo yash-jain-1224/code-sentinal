@@ -11,6 +11,9 @@ import type {
 } from '@/types';
 import { api } from '@/services/api';
 
+// Re-export theme store
+export { useThemeStore } from './themeStore';
+
 // ========== Auth Store ==========
 
 interface AuthState {

@@ -2,80 +2,136 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ─── Theme CSS Variables ────────────────────────────────────────────────── */
+:root {
+  --surface-0:   #ffffff;
+  --surface-50:  #fafafa;
+  --surface-100: #f5f5f5;
+  --surface-200: #e5e5e5;
+  --surface-300: #d4d4d4;
+  --surface-400: #a3a3a3;
+  --surface-500: #737373;
+  --surface-600: #525252;
+  --surface-700: #404040;
+  --surface-800: #262626;
+  --surface-900: #171717;
+}
+
+.dark {
+  --surface-0:   #0a0a0a;
+  --surface-50:  #0f0f0f;
+  --surface-100: #141414;
+  --surface-200: #1a1a1a;
+  --surface-300: #262626;
+  --surface-400: #404040;
+  --surface-500: #525252;
+  --surface-600: #737373;
+  --surface-700: #a3a3a3;
+  --surface-800: #d4d4d4;
+  --surface-900: #fafafa;
+}
+
 @layer base {
   body {
-    @apply bg-gray-50 text-gray-900 antialiased;
+    @apply bg-surface-50 text-surface-900 antialiased;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  *, *::before, *::after {
+    @apply transition-colors duration-150;
   }
 }
 
 @layer components {
+  /* ─── Buttons ──────────────────────────────────────────── */
   .btn-primary {
-    @apply bg-primary-600 hover:bg-primary-700 text-white font-medium py-2.5 px-5 rounded-lg transition-all duration-200 shadow-sm hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2;
+    @apply bg-surface-900 hover:bg-surface-800 text-surface-0 font-medium py-2 px-4 rounded-lg
+           transition-all duration-200 shadow-xs hover:shadow-sm
+           disabled:opacity-40 disabled:cursor-not-allowed
+           focus:outline-none focus:ring-2 focus:ring-surface-900/30 focus:ring-offset-1
+           dark:bg-surface-900 dark:hover:bg-surface-800 dark:text-surface-0
+           dark:focus:ring-surface-0/20 dark:focus:ring-offset-surface-0;
   }
   
   .btn-secondary {
-    @apply bg-white hover:bg-gray-50 text-gray-700 font-medium py-2.5 px-5 rounded-lg transition-all duration-200 border border-gray-300 shadow-sm hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2;
+    @apply bg-surface-0 hover:bg-surface-100 text-surface-800 font-medium py-2 px-4 rounded-lg
+           transition-all duration-200 border border-surface-200 shadow-xs hover:shadow-sm
+           disabled:opacity-40 disabled:cursor-not-allowed
+           focus:outline-none focus:ring-2 focus:ring-surface-300/40 focus:ring-offset-1
+           dark:bg-surface-100 dark:hover:bg-surface-200 dark:text-surface-800 dark:border-surface-300;
   }
 
   .btn-danger {
-    @apply bg-red-600 hover:bg-red-700 text-white font-medium py-2.5 px-5 rounded-lg transition-all duration-200 shadow-sm hover:shadow-md disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2;
+    @apply bg-red-600 hover:bg-red-700 text-white font-medium py-2 px-4 rounded-lg
+           transition-all duration-200 shadow-xs hover:shadow-sm
+           disabled:opacity-40 disabled:cursor-not-allowed
+           focus:outline-none focus:ring-2 focus:ring-red-500/30 focus:ring-offset-1
+           dark:bg-red-600 dark:hover:bg-red-500;
   }
 
+  /* ─── Card ─────────────────────────────────────────────── */
   .card {
-    @apply bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden;
+    @apply bg-surface-0 rounded-xl shadow-xs border border-surface-200 overflow-hidden
+           dark:shadow-dark-xs;
   }
 
+  /* ─── Input ────────────────────────────────────────────── */
   .input {
-    @apply block w-full rounded-lg border border-gray-300 px-4 py-2.5 text-gray-900 placeholder-gray-400 focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/20 transition-all duration-200;
+    @apply block w-full rounded-lg border border-surface-200 px-3.5 py-2 text-surface-900
+           bg-surface-0 placeholder-surface-400
+           focus:border-surface-900 focus:outline-none focus:ring-2 focus:ring-surface-900/10
+           transition-all duration-200
+           dark:bg-surface-100 dark:border-surface-300 dark:focus:border-surface-700 dark:focus:ring-surface-0/10;
   }
 
+  /* ─── Badges ───────────────────────────────────────────── */
   .badge {
-    @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium;
+    @apply inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium;
   }
 
   .badge-success {
-    @apply bg-green-100 text-green-800;
+    @apply bg-green-50 text-green-700 dark:bg-green-900/30 dark:text-green-400;
   }
 
   .badge-warning {
-    @apply bg-yellow-100 text-yellow-800;
+    @apply bg-amber-50 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400;
   }
 
   .badge-danger {
-    @apply bg-red-100 text-red-800;
+    @apply bg-red-50 text-red-700 dark:bg-red-900/30 dark:text-red-400;
   }
 
   .badge-info {
-    @apply bg-blue-100 text-blue-800;
+    @apply bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400;
   }
 
   .badge-gray {
-    @apply bg-gray-100 text-gray-700;
+    @apply bg-surface-100 text-surface-600 dark:bg-surface-200 dark:text-surface-600;
   }
 }
 
-/* Custom scrollbar */
+/* ─── Custom Scrollbar ───────────────────────────────────────────────────── */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
+  background: var(--surface-300);
+  border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: var(--surface-400);
 }
 
-/* Animations */
+/* ─── Animations ─────────────────────────────────────────────────────────── */
 .animate-in {
-  animation: slideUp 0.3s ease-out;
+  animation: slideUp 0.2s ease-out;
 }
 
 @keyframes shimmer {
@@ -84,7 +140,18 @@
 }
 
 .skeleton {
-  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background: linear-gradient(90deg, var(--surface-100) 25%, var(--surface-200) 50%, var(--surface-100) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.5s infinite;
+  border-radius: 6px;
+}
+
+/* ─── Focus Visible ──────────────────────────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--surface-900);
+  outline-offset: 2px;
+}
+
+.dark :focus-visible {
+  outline-color: var(--surface-0);
 }

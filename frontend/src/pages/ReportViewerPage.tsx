@@ -77,23 +77,23 @@ function formatDate(d: string | null) {
 }
 
 const severityColor: Record<string, string> = {
-  critical: 'bg-red-100 text-red-800 border-red-200',
-  high: 'bg-orange-100 text-orange-800 border-orange-200',
-  medium: 'bg-yellow-100 text-yellow-800 border-yellow-200',
-  low: 'bg-green-100 text-green-800 border-green-200',
+  critical: 'bg-red-50 text-red-700 border-red-200 dark:bg-red-900/20 dark:text-red-400 dark:border-red-800',
+  high: 'bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-900/20 dark:text-orange-400 dark:border-orange-800',
+  medium: 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-400 dark:border-amber-800',
+  low: 'bg-green-50 text-green-700 border-green-200 dark:bg-green-900/20 dark:text-green-400 dark:border-green-800',
 };
 
 const priorityColor: Record<string, string> = {
-  high: 'bg-red-100 text-red-800',
-  medium: 'bg-yellow-100 text-yellow-800',
-  low: 'bg-green-100 text-green-800',
+  high: 'bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-400',
+  medium: 'bg-amber-50 text-amber-700 dark:bg-amber-900/20 dark:text-amber-400',
+  low: 'bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-400',
 };
 
 function scoreColor(v: number | null | undefined): string {
   const s = v ?? 0;
-  if (s >= 70) return 'text-emerald-600';
-  if (s >= 40) return 'text-amber-600';
-  return 'text-red-600';
+  if (s >= 70) return 'text-emerald-600 dark:text-emerald-400';
+  if (s >= 40) return 'text-amber-600 dark:text-amber-400';
+  return 'text-red-600 dark:text-red-400';
 }
 
 function barColor(v: number | null | undefined): string {
@@ -105,7 +105,7 @@ function barColor(v: number | null | undefined): string {
 
 // Icon background always uses the app primary blue
 function bgForScore(_v: number | null | undefined): string {
-  return 'bg-primary-600';
+  return 'bg-surface-900';
 }
 
 // ─── Tab definitions ──────────────────────────────────────
@@ -174,7 +174,7 @@ function ScoreCard({
         <div className={`p-2 rounded-lg ${bg}`}>
           <IconComp className="w-5 h-5 text-white" />
         </div>
-        <span className="text-xs font-semibold uppercase tracking-wider text-gray-400">
+        <span className="text-xs font-semibold uppercase tracking-wider text-surface-400">
           {label}
         </span>
       </div>
@@ -188,11 +188,11 @@ function ScoreCard({
         >
           {value !== null && value !== undefined ? Math.round(value) : '—'}
         </motion.span>
-        <span className="text-sm font-medium text-gray-400 mb-1">/100</span>
+        <span className="text-sm font-medium text-surface-400 mb-1">/100</span>
       </div>
 
       {/* Animated progress bar */}
-      <div className="h-1.5 bg-gray-100 rounded-full overflow-hidden">
+      <div className="h-1.5 bg-surface-100 rounded-full overflow-hidden">
         <motion.div
           className={`h-full rounded-full ${bar}`}
           initial={{ width: 0 }}
@@ -219,8 +219,8 @@ function ScoreRing({
   const radius = (size - 12) / 2;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference - (score / 100) * circumference;
-  // Use primary blue for ring stroke — consistent with app theme
-  const stroke = 'stroke-primary-500';
+  // Use monochrome for ring stroke — consistent with app theme
+  const stroke = 'stroke-surface-900 dark:stroke-surface-100';
 
   return (
     <div className="flex flex-col items-center gap-2">
@@ -249,13 +249,13 @@ function ScoreRing({
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-2xl font-black text-primary-600">
+          <span className="text-2xl font-black text-surface-900">
             {value !== null && value !== undefined ? Math.round(value) : '—'}
           </span>
-          <span className="text-[10px] text-gray-400 font-medium">/100</span>
+          <span className="text-[10px] text-surface-400 font-medium">/100</span>
         </div>
       </div>
-      <span className="text-xs font-semibold text-gray-500 uppercase tracking-wider">{label}</span>
+      <span className="text-xs font-semibold text-surface-500 uppercase tracking-wider">{label}</span>
     </div>
   );
 }
@@ -319,32 +319,32 @@ function PreviewModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-slate-900/80 backdrop-blur-sm" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex flex-col bg-neutral-900/80 backdrop-blur-sm" onClick={onClose}>
       {/* Toolbar */}
       <div
-        className="flex items-center justify-between px-5 py-3 bg-white border-b border-slate-200 shrink-0"
+        className="flex items-center justify-between px-5 py-3 bg-surface-0 border-b border-surface-200 shrink-0"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3">
           <span className="text-lg">{format === 'pdf' ? '📄' : '📝'}</span>
           <div>
-            <p className="text-sm font-semibold text-slate-800">
+            <p className="text-sm font-semibold text-surface-900">
               {format === 'pdf' ? 'PDF Preview' : 'Word Document Preview'}
             </p>
-            <p className="text-xs text-slate-400">report-{reportId.slice(0, 8)}…{format}</p>
+            <p className="text-xs text-surface-400">report-{reportId.slice(0, 8)}…{format}</p>
           </div>
         </div>
         <div className="flex items-center gap-2">
           <button
             onClick={handleDownload}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-medium hover:bg-blue-700 transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg btn-primary text-xs font-medium"
           >
             <DocumentArrowDownIcon className="w-4 h-4" />
             Download
           </button>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 transition-colors"
+            className="p-1.5 rounded-lg text-surface-500 hover:bg-surface-100 transition-colors"
             title="Close preview"
           >
             <svg className="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
@@ -362,13 +362,13 @@ function PreviewModal({
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
             </svg>
-            <p className="text-sm text-slate-300">Loading {format.toUpperCase()} preview…</p>
+            <p className="text-sm text-neutral-300">Loading {format.toUpperCase()} preview…</p>
           </div>
         )}
         {error && !loading && (
           <div className="h-full flex flex-col items-center justify-center gap-3 text-white">
             <p className="text-red-400 font-semibold">Preview failed</p>
-            <p className="text-sm text-slate-400">{error}</p>
+            <p className="text-sm text-neutral-400">{error}</p>
           </div>
         )}
         {!loading && !error && format === 'pdf' && pdfUrl && (
@@ -458,25 +458,25 @@ function DownloadDropdown({ reportId }: { reportId: string }) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -8, scale: 0.95 }}
               transition={{ duration: 0.15 }}
-              className="absolute right-0 mt-2 w-72 bg-white rounded-xl shadow-xl border border-slate-100 z-50 overflow-hidden"
+              className="absolute right-0 mt-2 w-72 bg-surface-0 rounded-xl shadow-xl border border-surface-200 z-50 overflow-hidden"
             >
               <div className="px-3 pt-3 pb-1">
-                <p className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider px-1 mb-2">Export Format</p>
+                <p className="text-[10px] font-semibold text-surface-400 uppercase tracking-wider px-1 mb-2">Export Format</p>
                 {formats.map((f) => (
                   <div
                     key={f.format}
-                    className="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-50 transition-colors group"
+                    className="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-surface-50 transition-colors group"
                   >
                     <span className="text-xl shrink-0">{f.icon}</span>
                     <div className="flex-1 min-w-0">
-                      <div className="text-sm font-semibold text-slate-800">{f.label}</div>
-                      <div className="text-[11px] text-slate-400">{f.desc}</div>
+                      <div className="text-sm font-semibold text-surface-900">{f.label}</div>
+                      <div className="text-[11px] text-surface-400">{f.desc}</div>
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
                       {/* Preview button */}
                       <button
                         onClick={() => { setPreview(f.format); setOpen(false); }}
-                        className="px-2 py-1 rounded-md text-[11px] font-medium text-slate-500 border border-slate-200 hover:bg-slate-100 hover:text-slate-800 transition-colors"
+                        className="px-2 py-1 rounded-md text-[11px] font-medium text-surface-500 border border-surface-200 hover:bg-surface-100 hover:text-surface-900 transition-colors"
                         title={`Preview ${f.format.toUpperCase()}`}
                       >
                         Preview
@@ -485,7 +485,7 @@ function DownloadDropdown({ reportId }: { reportId: string }) {
                       <button
                         onClick={() => handleDownload(f.format, f.ext)}
                         disabled={downloading !== null}
-                        className="px-2 py-1 rounded-md text-[11px] font-medium text-white bg-blue-600 hover:bg-blue-700 transition-colors disabled:opacity-50"
+                        className="px-2 py-1 rounded-md text-[11px] font-medium text-surface-0 bg-surface-900 hover:bg-surface-800 transition-colors disabled:opacity-50"
                         title={`Download ${f.format.toUpperCase()}`}
                       >
                         {downloading === f.format ? (
@@ -499,8 +499,8 @@ function DownloadDropdown({ reportId }: { reportId: string }) {
                   </div>
                 ))}
               </div>
-              <div className="px-4 py-2.5 border-t border-slate-100 mt-1">
-                <p className="text-[10px] text-slate-400">Preview opens the document inline before downloading.</p>
+              <div className="px-4 py-2.5 border-t border-surface-200 mt-1">
+                <p className="text-[10px] text-surface-400">Preview opens the document inline before downloading.</p>
               </div>
             </motion.div>
           )}
@@ -624,26 +624,26 @@ export default function ReportViewerPage() {
     return (
       <div className="space-y-6 animate-pulse">
         <div className="flex items-center gap-4">
-          <div className="h-10 w-10 bg-gray-200 rounded-xl" />
+          <div className="h-10 w-10 skeleton rounded-xl" />
           <div>
-            <div className="h-7 bg-gray-200 rounded-lg w-80 mb-2" />
-            <div className="h-4 bg-gray-200 rounded w-48" />
+            <div className="h-7 skeleton rounded-lg w-80 mb-2" />
+            <div className="h-4 skeleton rounded w-48" />
           </div>
         </div>
         <div className="grid grid-cols-4 gap-5">
           {[1, 2, 3, 4].map((i) => (
             <div key={i} className="rounded-xl overflow-hidden">
-              <div className="h-1 bg-gray-200" />
-              <div className="p-5 bg-white border border-gray-100">
-                <div className="h-5 bg-gray-200 rounded w-20 mb-4" />
-                <div className="h-10 bg-gray-200 rounded w-24 mb-3" />
-                <div className="h-2 bg-gray-200 rounded-full" />
+              <div className="h-1 skeleton" />
+              <div className="p-5 bg-surface-0 border border-surface-200">
+                <div className="h-5 skeleton rounded w-20 mb-4" />
+                <div className="h-10 skeleton rounded w-24 mb-3" />
+                <div className="h-2 skeleton rounded-full" />
               </div>
             </div>
           ))}
         </div>
-        <div className="h-12 bg-gray-200 rounded-xl" />
-        <div className="h-96 bg-gray-200 rounded-xl" />
+        <div className="h-12 skeleton rounded-xl" />
+        <div className="h-96 skeleton rounded-xl" />
       </div>
     );
   }
